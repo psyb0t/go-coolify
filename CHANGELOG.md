@@ -2,6 +2,10 @@
 
 All notable changes per release. Versions follow [semver](https://semver.org).
 
+## v0.13.1, 2026-11-28
+
+- `ParseRestartApplicationByUuidResponse` and `ParseStartApplicationByUuidResponse` now handle a 429 status code from the updated spec. A 429 response without a content type parses without error and leaves the typed `JSON` fields nil.
+
 ## v0.13.0, 2026-11-20
 
 - Breaking: `ListResources200JSONResponseBody_Item.AdditionalProperties` changes from `map[string]interface{}` to `map[string]json.RawMessage`. Migration: unmarshal the raw values yourself.

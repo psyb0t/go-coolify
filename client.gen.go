@@ -69461,6 +69461,9 @@ func ParseRestartApplicationByUuidResponse(rsp *http.Response) (*RestartApplicat
 		}
 		response.JSON404 = &dest
 
+	case rsp.StatusCode == 429:
+		break // No content-type
+
 	}
 
 	return response, nil
@@ -69925,6 +69928,9 @@ func ParseStartApplicationByUuidResponse(rsp *http.Response) (*StartApplicationB
 			return nil, err
 		}
 		response.JSON404 = &dest
+
+	case rsp.StatusCode == 429:
+		break // No content-type
 
 	}
 

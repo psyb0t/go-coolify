@@ -315,6 +315,30 @@ func (e ManagedDnsRecordType) Valid() bool {
 	}
 }
 
+// Defines values for PrivateKeyKeyType.
+const (
+	PrivateKeyKeyTypeDsa     PrivateKeyKeyType = "dsa"
+	PrivateKeyKeyTypeEcdsa   PrivateKeyKeyType = "ecdsa"
+	PrivateKeyKeyTypeEd25519 PrivateKeyKeyType = "ed25519"
+	PrivateKeyKeyTypeRsa     PrivateKeyKeyType = "rsa"
+)
+
+// Valid indicates whether the value is a known member of the PrivateKeyKeyType enum.
+func (e PrivateKeyKeyType) Valid() bool {
+	switch e {
+	case PrivateKeyKeyTypeDsa:
+		return true
+	case PrivateKeyKeyTypeEcdsa:
+		return true
+	case PrivateKeyKeyTypeEd25519:
+		return true
+	case PrivateKeyKeyTypeRsa:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for ResourceVulnerabilitiesFindingsSeverity.
 const (
 	ResourceVulnerabilitiesFindingsSeverityCritical ResourceVulnerabilitiesFindingsSeverity = "critical"
@@ -3211,8 +3235,17 @@ type PrivateKey struct {
 	Fingerprint  *string `json:"fingerprint,omitempty"`
 	Id           *int    `json:"id,omitempty"`
 	IsGitRelated *bool   `json:"is_git_related,omitempty"`
-	Name         *string `json:"name,omitempty"`
-	PrivateKey   *string `json:"private_key,omitempty"`
+
+	// IsWeak True for RSA keys with fewer than 3072 bits and for DSA keys. Rotate these keys.
+	IsWeak *bool `json:"is_weak,omitempty"`
+
+	// KeyBits The size of the key in bits. Null when the key cannot be loaded.
+	KeyBits *int `json:"key_bits,omitempty"`
+
+	// KeyType The type of the key. Null when the key cannot be loaded.
+	KeyType    *PrivateKeyKeyType `json:"key_type,omitempty"`
+	Name       *string            `json:"name,omitempty"`
+	PrivateKey *string            `json:"private_key,omitempty"`
 
 	// PublicKey The public key of the private key.
 	PublicKey *string `json:"public_key,omitempty"`
@@ -3220,6 +3253,9 @@ type PrivateKey struct {
 	UpdatedAt *string `json:"updated_at,omitempty"`
 	Uuid      *string `json:"uuid,omitempty"`
 }
+
+// PrivateKeyKeyType The type of the key. Null when the key cannot be loaded.
+type PrivateKeyKeyType string
 
 // Project Project model
 type Project struct {

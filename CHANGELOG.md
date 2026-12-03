@@ -2,6 +2,12 @@
 
 All notable changes per release. Versions follow [semver](https://semver.org).
 
+## v0.13.2, 2026-12-03
+
+- Add `PrivateKey.IsWeak`, which is true for RSA keys with fewer than 3072 bits and for DSA keys.
+- Add `PrivateKey.KeyBits`, the key size in bits. It is nil when the key cannot be loaded.
+- Add `PrivateKey.KeyType` of the new type `PrivateKeyKeyType`, with the constants `PrivateKeyKeyTypeDsa`, `PrivateKeyKeyTypeEcdsa`, `PrivateKeyKeyTypeEd25519` and `PrivateKeyKeyTypeRsa`, and a `Valid` method.
+
 ## v0.13.1, 2026-11-28
 
 - `ParseRestartApplicationByUuidResponse` and `ParseStartApplicationByUuidResponse` now handle a 429 status code from the updated spec. A 429 response without a content type parses without error and leaves the typed `JSON` fields nil.

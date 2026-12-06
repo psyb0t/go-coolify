@@ -2,6 +2,12 @@
 
 All notable changes per release. Versions follow [semver](https://semver.org).
 
+## v0.13.3, 2026-12-06
+
+- Add `Client.GetCurrentTeamMembersDeprecated` and `ClientWithResponses.GetCurrentTeamMembersDeprecatedWithResponse` for `GET /teams/current/members`, a deprecated alias of `GET /team/members`.
+- Add `GetCurrentTeamMembersDeprecatedResponse`, `NewGetCurrentTeamMembersDeprecatedRequest` and `ParseGetCurrentTeamMembersDeprecatedResponse`. The response has typed `JSON200` (`*[]User`), `JSON400` and `JSON401` fields.
+- Add `GetCurrentTeamMembersDeprecated` to `ClientInterface` and `GetCurrentTeamMembersDeprecatedWithResponse` to `ClientWithResponsesInterface`. Custom implementations of these interfaces, such as mocks, need the new methods.
+
 ## v0.13.2, 2026-12-03
 
 - Add `PrivateKey.IsWeak`, which is true for RSA keys with fewer than 3072 bits and for DSA keys.

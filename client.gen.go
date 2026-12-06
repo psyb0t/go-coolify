@@ -13512,6 +13512,15 @@ type ClientInterface interface {
 	// Corresponds with GET /teams (the `ListTeams` operationId).
 	ListTeams(ctx context.Context, reqEditors ...RequestEditorFn) (*http.Response, error)
 
+	// GetCurrentTeamMembersDeprecated Authenticated Team Members
+	//
+	// Deprecated alias of GET /team/members. Get members of the team bound to the API token.
+	//
+	// Corresponds with GET /teams/current/members (the `GetCurrentTeamMembersDeprecated` operationId).
+	//
+	// Deprecated: this operation has been marked as deprecated upstream, but no `x-deprecated-reason` was set
+	GetCurrentTeamMembersDeprecated(ctx context.Context, reqEditors ...RequestEditorFn) (*http.Response, error)
+
 	// GetTeamById Get
 	//
 	// Get team by TeamId.
@@ -21403,6 +21412,24 @@ func (c *Client) GetTokenTeamMembers(ctx context.Context, reqEditors ...RequestE
 // Corresponds with GET /teams (the `ListTeams` operationId).
 func (c *Client) ListTeams(ctx context.Context, reqEditors ...RequestEditorFn) (*http.Response, error) {
 	req, err := NewListTeamsRequest(c.Server)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// GetCurrentTeamMembersDeprecated Authenticated Team Members
+//
+// Deprecated alias of GET /team/members. Get members of the team bound to the API token.
+//
+// Corresponds with GET /teams/current/members (the `GetCurrentTeamMembersDeprecated` operationId).
+// Deprecated: this operation has been marked as deprecated upstream, but no `x-deprecated-reason` was set
+func (c *Client) GetCurrentTeamMembersDeprecated(ctx context.Context, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewGetCurrentTeamMembersDeprecatedRequest(c.Server)
 	if err != nil {
 		return nil, err
 	}
@@ -35718,6 +35745,33 @@ func NewListTeamsRequest(server string) (*http.Request, error) {
 	return req, nil
 }
 
+// NewGetCurrentTeamMembersDeprecatedRequest constructs an http.Request for the GetCurrentTeamMembersDeprecated method
+func NewGetCurrentTeamMembersDeprecatedRequest(server string) (*http.Request, error) {
+	var err error
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/teams/current/members")
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
 // NewGetTeamByIdRequest constructs an http.Request for the GetTeamById method
 func NewGetTeamByIdRequest(server string, id int) (*http.Request, error) {
 	var err error
@@ -40150,6 +40204,17 @@ type ClientWithResponsesInterface interface {
 	//
 	// Corresponds with GET /teams (the `ListTeams` operationId).
 	ListTeamsWithResponse(ctx context.Context, reqEditors ...RequestEditorFn) (*ListTeamsResponse, error)
+
+	// GetCurrentTeamMembersDeprecatedWithResponse Authenticated Team Members
+	//
+	// Deprecated alias of GET /team/members. Get members of the team bound to the API token.
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with GET /teams/current/members (the `GetCurrentTeamMembersDeprecated` operationId).
+	//
+	// Deprecated: this operation has been marked as deprecated upstream, but no `x-deprecated-reason` was set
+	GetCurrentTeamMembersDeprecatedWithResponse(ctx context.Context, reqEditors ...RequestEditorFn) (*GetCurrentTeamMembersDeprecatedResponse, error)
 
 	// GetTeamByIdWithResponse Get
 	//
@@ -60276,6 +60341,61 @@ func (r ListTeamsResponse) ContentType() string {
 	return ""
 }
 
+type GetCurrentTeamMembersDeprecatedResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *[]User
+	// JSON400 the response for an HTTP 400 `application/json` response
+	JSON400 *N400
+	// JSON401 the response for an HTTP 401 `application/json` response
+	JSON401 *N401
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r GetCurrentTeamMembersDeprecatedResponse) GetJSON200() *[]User {
+	return r.JSON200
+}
+
+// GetJSON400 returns the response for an HTTP 400 `application/json` response
+func (r GetCurrentTeamMembersDeprecatedResponse) GetJSON400() *N400 {
+	return r.JSON400
+}
+
+// GetJSON401 returns the response for an HTTP 401 `application/json` response
+func (r GetCurrentTeamMembersDeprecatedResponse) GetJSON401() *N401 {
+	return r.JSON401
+}
+
+// GetBody returns the raw response body bytes
+func (r GetCurrentTeamMembersDeprecatedResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r GetCurrentTeamMembersDeprecatedResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r GetCurrentTeamMembersDeprecatedResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r GetCurrentTeamMembersDeprecatedResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
 type GetTeamByIdResponse struct {
 	Body         []byte
 	HTTPResponse *http.Response
@@ -67503,6 +67623,23 @@ func (c *ClientWithResponses) ListTeamsWithResponse(ctx context.Context, reqEdit
 		return nil, err
 	}
 	return ParseListTeamsResponse(rsp)
+}
+
+// GetCurrentTeamMembersDeprecatedWithResponse Authenticated Team Members
+//
+// Deprecated alias of GET /team/members. Get members of the team bound to the API token.
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with GET /teams/current/members (the `GetCurrentTeamMembersDeprecated` operationId).
+//
+// Deprecated: this operation has been marked as deprecated upstream, but no `x-deprecated-reason` was set
+func (c *ClientWithResponses) GetCurrentTeamMembersDeprecatedWithResponse(ctx context.Context, reqEditors ...RequestEditorFn) (*GetCurrentTeamMembersDeprecatedResponse, error) {
+	rsp, err := c.GetCurrentTeamMembersDeprecated(ctx, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseGetCurrentTeamMembersDeprecatedResponse(rsp)
 }
 
 // GetTeamByIdWithResponse Get
@@ -83085,6 +83222,46 @@ func ParseListTeamsResponse(rsp *http.Response) (*ListTeamsResponse, error) {
 	switch {
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
 		var dest []Team
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest N400
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest N401
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON401 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseGetCurrentTeamMembersDeprecatedResponse parses an HTTP response from a GetCurrentTeamMembersDeprecatedWithResponse call
+func ParseGetCurrentTeamMembersDeprecatedResponse(rsp *http.Response) (*GetCurrentTeamMembersDeprecatedResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &GetCurrentTeamMembersDeprecatedResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest []User
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}

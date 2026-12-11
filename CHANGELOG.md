@@ -2,6 +2,13 @@
 
 All notable changes per release. Versions follow [semver](https://semver.org).
 
+## v0.13.4, 2026-12-11
+
+- Require Go 1.26.12 in `go.mod`, up from 1.26.11. Go 1.26.12 fixes three standard library vulnerabilities, including GO-2026-7049 in `net/http`.
+- Move `Dockerfile.dev` to the `golang:1.26.12-trixie` image, pinned by digest.
+- Update the minimum Go version in the `go-coolify` skill setup reference.
+- No exported API changes.
+
 ## v0.13.3, 2026-12-06
 
 - Add `Client.GetCurrentTeamMembersDeprecated` and `ClientWithResponses.GetCurrentTeamMembersDeprecatedWithResponse` for `GET /teams/current/members`, a deprecated alias of `GET /team/members`.

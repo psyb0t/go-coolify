@@ -612,6 +612,27 @@ func (e ServerSettingTrafficIpMode) Valid() bool {
 	}
 }
 
+// Defines values for VolumeBackupExecutionListExecutionsStatus.
+const (
+	VolumeBackupExecutionListExecutionsStatusFailed  VolumeBackupExecutionListExecutionsStatus = "failed"
+	VolumeBackupExecutionListExecutionsStatusRunning VolumeBackupExecutionListExecutionsStatus = "running"
+	VolumeBackupExecutionListExecutionsStatusSuccess VolumeBackupExecutionListExecutionsStatus = "success"
+)
+
+// Valid indicates whether the value is a known member of the VolumeBackupExecutionListExecutionsStatus enum.
+func (e VolumeBackupExecutionListExecutionsStatus) Valid() bool {
+	switch e {
+	case VolumeBackupExecutionListExecutionsStatusFailed:
+		return true
+	case VolumeBackupExecutionListExecutionsStatusRunning:
+		return true
+	case VolumeBackupExecutionListExecutionsStatusSuccess:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for VolumeBackupScheduleResponseStorageType.
 const (
 	VolumeBackupScheduleResponseStorageTypeDirectory  VolumeBackupScheduleResponseStorageType = "directory"
@@ -3114,6 +3135,31 @@ type DatabaseImportStatus struct {
 // DatabaseImportStatusStatus defines model for DatabaseImportStatus.Status.
 type DatabaseImportStatusStatus string
 
+// DatabaseImportUpload One chunk of a backup file. Send every chunk with the same upload_id. The response is 200 until the last chunk, then 201.
+type DatabaseImportUpload struct {
+	// Dzchunkbyteoffset Byte offset of the chunk in the file.
+	Dzchunkbyteoffset *int `json:"dzchunkbyteoffset,omitempty"`
+
+	// Dzchunkindex Zero-based index of the chunk.
+	Dzchunkindex *int `json:"dzchunkindex,omitempty"`
+
+	// Dzchunksize Chunk size in bytes.
+	Dzchunksize *int `json:"dzchunksize,omitempty"`
+
+	// Dztotalchunkcount Number of chunks.
+	Dztotalchunkcount *int `json:"dztotalchunkcount,omitempty"`
+
+	// Dztotalfilesize Total file size in bytes. Required when dztotalchunkcount is more than 1. Uploads above 10 GiB are refused.
+	Dztotalfilesize *int `json:"dztotalfilesize,omitempty"`
+
+	// Dzuuid Ignored. The API uses upload_id as the chunk upload ID.
+	Dzuuid *openapi_types.UUID `json:"dzuuid,omitempty"`
+
+	// File The chunk. The file name must have a supported backup extension.
+	File     openapi_types.File `json:"file"`
+	UploadId openapi_types.UUID `json:"upload_id"`
+}
+
 // Destination A Docker network destination attached to a server.
 type Destination struct {
 	CreatedAt  *time.Time       `json:"created_at,omitempty"`
@@ -3801,7 +3847,7 @@ type User struct {
 	// EmailVerifiedAt The date when the user email was verified.
 	EmailVerifiedAt *string `json:"email_verified_at,omitempty"`
 
-	// ForcePasswordReset The flag to force the user to reset the password.
+	// ForcePasswordReset The flag to force the user to reset the password. Only returned to team admins and owners.
 	ForcePasswordReset *bool `json:"force_password_reset,omitempty"`
 
 	// Id The user identifier in the database.
@@ -3813,12 +3859,41 @@ type User struct {
 	// Name The user name.
 	Name *string `json:"name,omitempty"`
 
-	// TwoFactorConfirmedAt The date when the user two factor was confirmed.
+	// TwoFactorConfirmedAt The date when the user two factor was confirmed. Only returned to team admins and owners.
 	TwoFactorConfirmedAt *string `json:"two_factor_confirmed_at,omitempty"`
 
 	// UpdatedAt The date when the user was updated.
 	UpdatedAt *string `json:"updated_at,omitempty"`
 }
+
+// VolumeBackupExecutionList defines model for VolumeBackupExecutionList.
+type VolumeBackupExecutionList struct {
+	Executions []struct {
+		CreatedAt           time.Time `json:"created_at"`
+		Filename            string    `json:"filename"`
+		FinishedAt          time.Time `json:"finished_at"`
+		LocalStorageDeleted bool      `json:"local_storage_deleted"`
+
+		// Message Only with read:sensitive or root.
+		Message          *string                                   `json:"message,omitempty"`
+		S3StorageDeleted bool                                      `json:"s3_storage_deleted"`
+		S3Uploaded       bool                                      `json:"s3_uploaded"`
+		Size             int                                       `json:"size"`
+		Status           VolumeBackupExecutionListExecutionsStatus `json:"status"`
+		Uuid             string                                    `json:"uuid"`
+	} `json:"executions"`
+	MessageIncluded bool   `json:"message_included"`
+	Page            int    `json:"page"`
+	PerPage         int    `json:"per_page"`
+	StorageUuid     string `json:"storage_uuid"`
+	Total           int    `json:"total"`
+
+	// Uuid Backup schedule UUID.
+	Uuid string `json:"uuid"`
+}
+
+// VolumeBackupExecutionListExecutionsStatus defines model for VolumeBackupExecutionList.Executions.Status.
+type VolumeBackupExecutionListExecutionsStatus string
 
 // VolumeBackupScheduleRequest defines model for VolumeBackupScheduleRequest.
 type VolumeBackupScheduleRequest struct {
@@ -6733,6 +6808,12 @@ type CreateStorageByApplicationUuidJSONBody struct {
 // CreateStorageByApplicationUuidJSONBodyType defines parameters for CreateStorageByApplicationUuid.
 type CreateStorageByApplicationUuidJSONBodyType string
 
+// ListApplicationStorageBackupExecutionsParams defines parameters for ListApplicationStorageBackupExecutions.
+type ListApplicationStorageBackupExecutionsParams struct {
+	Page    *int `form:"page,omitempty" json:"page,omitempty"`
+	PerPage *int `form:"per_page,omitempty" json:"per_page,omitempty"`
+}
+
 // CreateTagByApplicationUuidJSONBody defines parameters for CreateTagByApplicationUuid.
 type CreateTagByApplicationUuidJSONBody struct {
 	// TagName The tag name (min 2 characters). Required if tag_names is not provided.
@@ -7890,6 +7971,12 @@ type CreateStorageByDatabaseUuidJSONBody struct {
 // CreateStorageByDatabaseUuidJSONBodyType defines parameters for CreateStorageByDatabaseUuid.
 type CreateStorageByDatabaseUuidJSONBodyType string
 
+// ListDatabaseStorageBackupExecutionsParams defines parameters for ListDatabaseStorageBackupExecutions.
+type ListDatabaseStorageBackupExecutionsParams struct {
+	Page    *int `form:"page,omitempty" json:"page,omitempty"`
+	PerPage *int `form:"per_page,omitempty" json:"per_page,omitempty"`
+}
+
 // CreateTagByDatabaseUuidJSONBody defines parameters for CreateTagByDatabaseUuid.
 type CreateTagByDatabaseUuidJSONBody struct {
 	// TagName The tag name (min 2 characters). Required if tag_names is not provided.
@@ -7918,10 +8005,10 @@ type GetDatabaseVulnerabilitiesParams struct {
 
 // DeployByTagOrUuidParams defines parameters for DeployByTagOrUuid.
 type DeployByTagOrUuidParams struct {
-	// Tag Tag name(s). Comma separated list is also accepted.
+	// Tag Tag name(s). Comma separated list of at most 100 tags is also accepted.
 	Tag *string `form:"tag,omitempty" json:"tag,omitempty"`
 
-	// Uuid Resource UUID(s). Comma separated list is also accepted.
+	// Uuid Resource UUID(s). Comma separated list of at most 100 UUIDs is also accepted.
 	Uuid *string `form:"uuid,omitempty" json:"uuid,omitempty"`
 
 	// Force Force rebuild (without cache)
@@ -8885,7 +8972,7 @@ type UpdateServiceByUuidJSONBody struct {
 	// Description The service description.
 	Description *string `json:"description,omitempty"`
 
-	// DockerComposeRaw The base64 encoded Docker Compose content.
+	// DockerComposeRaw The base64 encoded Docker Compose content. New or changed inline content of a file mount (`content`) needs a token with the deploy permission.
 	DockerComposeRaw *string `json:"docker_compose_raw,omitempty"`
 
 	// ForceDomainOverride Force domain override even if conflicts are detected.
@@ -9216,6 +9303,12 @@ type CreateStorageByServiceUuidJSONBody struct {
 // CreateStorageByServiceUuidJSONBodyType defines parameters for CreateStorageByServiceUuid.
 type CreateStorageByServiceUuidJSONBodyType string
 
+// ListServiceStorageBackupExecutionsParams defines parameters for ListServiceStorageBackupExecutions.
+type ListServiceStorageBackupExecutionsParams struct {
+	Page    *int `form:"page,omitempty" json:"page,omitempty"`
+	PerPage *int `form:"per_page,omitempty" json:"per_page,omitempty"`
+}
+
 // CreateTagByServiceUuidJSONBody defines parameters for CreateTagByServiceUuid.
 type CreateTagByServiceUuidJSONBody struct {
 	// TagName The tag name (min 2 characters). Required if tag_names is not provided.
@@ -9442,6 +9535,9 @@ type UpdateEnvsByDatabaseUuidJSONRequestBody UpdateEnvsByDatabaseUuidJSONBody
 // CreateDatabaseImportJSONRequestBody defines body for CreateDatabaseImport for application/json ContentType.
 type CreateDatabaseImportJSONRequestBody = DatabaseImportRequest
 
+// UploadDatabaseImportMultipartRequestBody defines body for UploadDatabaseImport for multipart/form-data ContentType.
+type UploadDatabaseImportMultipartRequestBody = DatabaseImportUpload
+
 // MigrateDatabaseByUuidJSONRequestBody defines body for MigrateDatabaseByUuid for application/json ContentType.
 type MigrateDatabaseByUuidJSONRequestBody MigrateDatabaseByUuidJSONBody
 
@@ -9594,6 +9690,9 @@ type PatchServiceDatabaseByServiceAndDatabaseUuidJSONRequestBody PatchServiceDat
 
 // CreateServiceDatabaseImportJSONRequestBody defines body for CreateServiceDatabaseImport for application/json ContentType.
 type CreateServiceDatabaseImportJSONRequestBody = DatabaseImportRequest
+
+// UploadServiceDatabaseImportMultipartRequestBody defines body for UploadServiceDatabaseImport for multipart/form-data ContentType.
+type UploadServiceDatabaseImportMultipartRequestBody = DatabaseImportUpload
 
 // CreateServiceDnsRecordJSONRequestBody defines body for CreateServiceDnsRecord for application/json ContentType.
 type CreateServiceDnsRecordJSONRequestBody = CreateDnsRecordRequest
@@ -10677,6 +10776,13 @@ type ClientInterface interface {
 	// Corresponds with PUT /applications/{uuid}/storages/{storage_uuid}/backups (the `SetApplicationStorageBackupSchedule` operationId).
 	SetApplicationStorageBackupSchedule(ctx context.Context, uuid string, storageUuid string, body SetApplicationStorageBackupScheduleJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
 
+	// ListApplicationStorageBackupExecutions List application storage backup executions
+	//
+	// List the runs of the backup schedule of a application storage, newest first. message is returned only for tokens with the read:sensitive or root permission.
+	//
+	// Corresponds with GET /applications/{uuid}/storages/{storage_uuid}/backups/executions (the `ListApplicationStorageBackupExecutions` operationId).
+	ListApplicationStorageBackupExecutions(ctx context.Context, uuid string, storageUuid string, params *ListApplicationStorageBackupExecutionsParams, reqEditors ...RequestEditorFn) (*http.Response, error)
+
 	// RunApplicationStorageBackup Run application storage backup
 	//
 	// Queue an immediate volume backup for an application storage that has a schedule. Needs a token with the write and deploy permissions.
@@ -11220,10 +11326,12 @@ type ClientInterface interface {
 	// Corresponds with POST /databases/{uuid}/imports (the `CreateDatabaseImport` operationId).
 	CreateDatabaseImport(ctx context.Context, uuid string, body CreateDatabaseImportJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
 
-	// UploadDatabaseImport Upload database import
+	// UploadDatabaseImportWithBody Upload database import
+	//
+	// Takes any type of body and a specified content type.
 	//
 	// Corresponds with POST /databases/{uuid}/imports/uploads (the `UploadDatabaseImport` operationId).
-	UploadDatabaseImport(ctx context.Context, uuid string, reqEditors ...RequestEditorFn) (*http.Response, error)
+	UploadDatabaseImportWithBody(ctx context.Context, uuid string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// GetDatabaseImport Get database import status
 	//
@@ -11368,6 +11476,13 @@ type ClientInterface interface {
 	//
 	// Corresponds with PUT /databases/{uuid}/storages/{storage_uuid}/backups (the `SetDatabaseStorageBackupSchedule` operationId).
 	SetDatabaseStorageBackupSchedule(ctx context.Context, uuid string, storageUuid string, body SetDatabaseStorageBackupScheduleJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// ListDatabaseStorageBackupExecutions List database storage backup executions
+	//
+	// List the runs of the backup schedule of a database storage, newest first. message is returned only for tokens with the read:sensitive or root permission.
+	//
+	// Corresponds with GET /databases/{uuid}/storages/{storage_uuid}/backups/executions (the `ListDatabaseStorageBackupExecutions` operationId).
+	ListDatabaseStorageBackupExecutions(ctx context.Context, uuid string, storageUuid string, params *ListDatabaseStorageBackupExecutionsParams, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// RunDatabaseStorageBackup Run database storage backup
 	//
@@ -12607,7 +12722,7 @@ type ClientInterface interface {
 
 	// UpdateServerProxyWithBody Update server proxy
 	//
-	// Update proxy redirect settings, exact labels generation, the Traefik certificate resolver, and optionally the proxy type for a team-owned server. Changing proxy_type needs a token with the `write` and `deploy` permissions.
+	// Update proxy redirect settings, exact labels generation, the Traefik certificate resolver, and optionally the proxy type for a team-owned server. Changing proxy_type, redirect_enabled, redirect_url, proxy_error_page, or traefik_certificate_resolver needs a token with the `write` and `deploy` permissions.
 	//
 	// Takes any type of body and a specified content type.
 	//
@@ -12616,7 +12731,7 @@ type ClientInterface interface {
 
 	// UpdateServerProxy Update server proxy
 	//
-	// Update proxy redirect settings, exact labels generation, the Traefik certificate resolver, and optionally the proxy type for a team-owned server. Changing proxy_type needs a token with the `write` and `deploy` permissions.
+	// Update proxy redirect settings, exact labels generation, the Traefik certificate resolver, and optionally the proxy type for a team-owned server. Changing proxy_type, redirect_enabled, redirect_url, proxy_error_page, or traefik_certificate_resolver needs a token with the `write` and `deploy` permissions.
 	//
 	// Takes a body of the `application/json` content type.
 	//
@@ -12954,10 +13069,12 @@ type ClientInterface interface {
 	// Corresponds with POST /services/{uuid}/databases/{database_uuid}/imports (the `CreateServiceDatabaseImport` operationId).
 	CreateServiceDatabaseImport(ctx context.Context, uuid string, databaseUuid string, body CreateServiceDatabaseImportJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
 
-	// UploadServiceDatabaseImport Upload service database import
+	// UploadServiceDatabaseImportWithBody Upload service database import
+	//
+	// Takes any type of body and a specified content type.
 	//
 	// Corresponds with POST /services/{uuid}/databases/{database_uuid}/imports/uploads (the `UploadServiceDatabaseImport` operationId).
-	UploadServiceDatabaseImport(ctx context.Context, uuid string, databaseUuid string, reqEditors ...RequestEditorFn) (*http.Response, error)
+	UploadServiceDatabaseImportWithBody(ctx context.Context, uuid string, databaseUuid string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// GetServiceDatabaseImport Get service database import status
 	//
@@ -13312,6 +13429,13 @@ type ClientInterface interface {
 	//
 	// Corresponds with PUT /services/{uuid}/storages/{storage_uuid}/backups (the `SetServiceStorageBackupSchedule` operationId).
 	SetServiceStorageBackupSchedule(ctx context.Context, uuid string, storageUuid string, body SetServiceStorageBackupScheduleJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// ListServiceStorageBackupExecutions List service storage backup executions
+	//
+	// List the runs of the backup schedule of a service storage, newest first. message is returned only for tokens with the read:sensitive or root permission.
+	//
+	// Corresponds with GET /services/{uuid}/storages/{storage_uuid}/backups/executions (the `ListServiceStorageBackupExecutions` operationId).
+	ListServiceStorageBackupExecutions(ctx context.Context, uuid string, storageUuid string, params *ListServiceStorageBackupExecutionsParams, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// RunServiceStorageBackup Run service storage backup
 	//
@@ -15017,6 +15141,23 @@ func (c *Client) SetApplicationStorageBackupSchedule(ctx context.Context, uuid s
 	return c.Client.Do(req)
 }
 
+// ListApplicationStorageBackupExecutions List application storage backup executions
+//
+// List the runs of the backup schedule of a application storage, newest first. message is returned only for tokens with the read:sensitive or root permission.
+//
+// Corresponds with GET /applications/{uuid}/storages/{storage_uuid}/backups/executions (the `ListApplicationStorageBackupExecutions` operationId).
+func (c *Client) ListApplicationStorageBackupExecutions(ctx context.Context, uuid string, storageUuid string, params *ListApplicationStorageBackupExecutionsParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewListApplicationStorageBackupExecutionsRequest(c.Server, uuid, storageUuid, params)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
 // RunApplicationStorageBackup Run application storage backup
 //
 // Queue an immediate volume backup for an application storage that has a schedule. Needs a token with the write and deploy permissions.
@@ -16210,11 +16351,13 @@ func (c *Client) CreateDatabaseImport(ctx context.Context, uuid string, body Cre
 	return c.Client.Do(req)
 }
 
-// UploadDatabaseImport Upload database import
+// UploadDatabaseImportWithBody Upload database import
+//
+// Takes any type of body and a specified content type.
 //
 // Corresponds with POST /databases/{uuid}/imports/uploads (the `UploadDatabaseImport` operationId).
-func (c *Client) UploadDatabaseImport(ctx context.Context, uuid string, reqEditors ...RequestEditorFn) (*http.Response, error) {
-	req, err := NewUploadDatabaseImportRequest(c.Server, uuid)
+func (c *Client) UploadDatabaseImportWithBody(ctx context.Context, uuid string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewUploadDatabaseImportRequestWithBody(c.Server, uuid, contentType, body)
 	if err != nil {
 		return nil, err
 	}
@@ -16539,6 +16682,23 @@ func (c *Client) SetDatabaseStorageBackupScheduleWithBody(ctx context.Context, u
 // Corresponds with PUT /databases/{uuid}/storages/{storage_uuid}/backups (the `SetDatabaseStorageBackupSchedule` operationId).
 func (c *Client) SetDatabaseStorageBackupSchedule(ctx context.Context, uuid string, storageUuid string, body SetDatabaseStorageBackupScheduleJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
 	req, err := NewSetDatabaseStorageBackupScheduleRequest(c.Server, uuid, storageUuid, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// ListDatabaseStorageBackupExecutions List database storage backup executions
+//
+// List the runs of the backup schedule of a database storage, newest first. message is returned only for tokens with the read:sensitive or root permission.
+//
+// Corresponds with GET /databases/{uuid}/storages/{storage_uuid}/backups/executions (the `ListDatabaseStorageBackupExecutions` operationId).
+func (c *Client) ListDatabaseStorageBackupExecutions(ctx context.Context, uuid string, storageUuid string, params *ListDatabaseStorageBackupExecutionsParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewListDatabaseStorageBackupExecutionsRequest(c.Server, uuid, storageUuid, params)
 	if err != nil {
 		return nil, err
 	}
@@ -19387,7 +19547,7 @@ func (c *Client) GetServerProxy(ctx context.Context, uuid string, reqEditors ...
 
 // UpdateServerProxyWithBody Update server proxy
 //
-// Update proxy redirect settings, exact labels generation, the Traefik certificate resolver, and optionally the proxy type for a team-owned server. Changing proxy_type needs a token with the `write` and `deploy` permissions.
+// Update proxy redirect settings, exact labels generation, the Traefik certificate resolver, and optionally the proxy type for a team-owned server. Changing proxy_type, redirect_enabled, redirect_url, proxy_error_page, or traefik_certificate_resolver needs a token with the `write` and `deploy` permissions.
 //
 // Takes any type of body and a specified content type.
 //
@@ -19406,7 +19566,7 @@ func (c *Client) UpdateServerProxyWithBody(ctx context.Context, uuid string, con
 
 // UpdateServerProxy Update server proxy
 //
-// Update proxy redirect settings, exact labels generation, the Traefik certificate resolver, and optionally the proxy type for a team-owned server. Changing proxy_type needs a token with the `write` and `deploy` permissions.
+// Update proxy redirect settings, exact labels generation, the Traefik certificate resolver, and optionally the proxy type for a team-owned server. Changing proxy_type, redirect_enabled, redirect_url, proxy_error_page, or traefik_certificate_resolver needs a token with the `write` and `deploy` permissions.
 //
 // Takes a body of the `application/json` content type.
 //
@@ -20164,11 +20324,13 @@ func (c *Client) CreateServiceDatabaseImport(ctx context.Context, uuid string, d
 	return c.Client.Do(req)
 }
 
-// UploadServiceDatabaseImport Upload service database import
+// UploadServiceDatabaseImportWithBody Upload service database import
+//
+// Takes any type of body and a specified content type.
 //
 // Corresponds with POST /services/{uuid}/databases/{database_uuid}/imports/uploads (the `UploadServiceDatabaseImport` operationId).
-func (c *Client) UploadServiceDatabaseImport(ctx context.Context, uuid string, databaseUuid string, reqEditors ...RequestEditorFn) (*http.Response, error) {
-	req, err := NewUploadServiceDatabaseImportRequest(c.Server, uuid, databaseUuid)
+func (c *Client) UploadServiceDatabaseImportWithBody(ctx context.Context, uuid string, databaseUuid string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewUploadServiceDatabaseImportRequestWithBody(c.Server, uuid, databaseUuid, contentType, body)
 	if err != nil {
 		return nil, err
 	}
@@ -20963,6 +21125,23 @@ func (c *Client) SetServiceStorageBackupScheduleWithBody(ctx context.Context, uu
 // Corresponds with PUT /services/{uuid}/storages/{storage_uuid}/backups (the `SetServiceStorageBackupSchedule` operationId).
 func (c *Client) SetServiceStorageBackupSchedule(ctx context.Context, uuid string, storageUuid string, body SetServiceStorageBackupScheduleJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
 	req, err := NewSetServiceStorageBackupScheduleRequest(c.Server, uuid, storageUuid, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// ListServiceStorageBackupExecutions List service storage backup executions
+//
+// List the runs of the backup schedule of a service storage, newest first. message is returned only for tokens with the read:sensitive or root permission.
+//
+// Corresponds with GET /services/{uuid}/storages/{storage_uuid}/backups/executions (the `ListServiceStorageBackupExecutions` operationId).
+func (c *Client) ListServiceStorageBackupExecutions(ctx context.Context, uuid string, storageUuid string, params *ListServiceStorageBackupExecutionsParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewListServiceStorageBackupExecutionsRequest(c.Server, uuid, storageUuid, params)
 	if err != nil {
 		return nil, err
 	}
@@ -24091,6 +24270,86 @@ func NewSetApplicationStorageBackupScheduleRequestWithBody(server string, uuid s
 	return req, nil
 }
 
+// NewListApplicationStorageBackupExecutionsRequest constructs an http.Request for the ListApplicationStorageBackupExecutions method
+func NewListApplicationStorageBackupExecutionsRequest(server string, uuid string, storageUuid string, params *ListApplicationStorageBackupExecutionsParams) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "uuid", uuid, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	var pathParam1 string
+
+	pathParam1, err = runtime.StyleParamWithOptions("simple", false, "storage_uuid", storageUuid, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/applications/%s/storages/%s/backups/executions", pathParam0, pathParam1)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	if params != nil {
+		// queryValues collects non-styled parameters (passthrough, JSON)
+		// that are safe to round-trip through url.Values.Encode().
+		queryValues := queryURL.Query()
+		// rawQueryFragments collects pre-encoded query fragments from
+		// styled parameters, preserving literal commas as delimiters
+		// per the OpenAPI spec (e.g. "color=blue,black,brown").
+		var rawQueryFragments []string
+
+		if params.Page != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "page", *params.Page, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "integer", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.PerPage != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "per_page", *params.PerPage, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "integer", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if encoded := queryValues.Encode(); encoded != "" {
+			rawQueryFragments = append(rawQueryFragments, encoded)
+		}
+		queryURL.RawQuery = strings.Join(rawQueryFragments, "&")
+	}
+
+	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
 // NewRunApplicationStorageBackupRequest constructs an http.Request for the RunApplicationStorageBackup method
 func NewRunApplicationStorageBackupRequest(server string, uuid string, storageUuid string) (*http.Request, error) {
 	var err error
@@ -26081,8 +26340,8 @@ func NewCreateDatabaseImportRequestWithBody(server string, uuid string, contentT
 	return req, nil
 }
 
-// NewUploadDatabaseImportRequest constructs an http.Request for the UploadDatabaseImport method
-func NewUploadDatabaseImportRequest(server string, uuid string) (*http.Request, error) {
+// NewUploadDatabaseImportRequestWithBody constructs an http.Request for the UploadDatabaseImport method, with any body, and a specified content type
+func NewUploadDatabaseImportRequestWithBody(server string, uuid string, contentType string, body io.Reader) (*http.Request, error) {
 	var err error
 
 	var pathParam0 string
@@ -26107,10 +26366,12 @@ func NewUploadDatabaseImportRequest(server string, uuid string) (*http.Request, 
 		return nil, err
 	}
 
-	req, err := http.NewRequest(http.MethodPost, queryURL.String(), nil)
+	req, err := http.NewRequest(http.MethodPost, queryURL.String(), body)
 	if err != nil {
 		return nil, err
 	}
+
+	req.Header.Add("Content-Type", contentType)
 
 	return req, nil
 }
@@ -26712,6 +26973,86 @@ func NewSetDatabaseStorageBackupScheduleRequestWithBody(server string, uuid stri
 	}
 
 	req.Header.Add("Content-Type", contentType)
+
+	return req, nil
+}
+
+// NewListDatabaseStorageBackupExecutionsRequest constructs an http.Request for the ListDatabaseStorageBackupExecutions method
+func NewListDatabaseStorageBackupExecutionsRequest(server string, uuid string, storageUuid string, params *ListDatabaseStorageBackupExecutionsParams) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "uuid", uuid, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	var pathParam1 string
+
+	pathParam1, err = runtime.StyleParamWithOptions("simple", false, "storage_uuid", storageUuid, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/databases/%s/storages/%s/backups/executions", pathParam0, pathParam1)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	if params != nil {
+		// queryValues collects non-styled parameters (passthrough, JSON)
+		// that are safe to round-trip through url.Values.Encode().
+		queryValues := queryURL.Query()
+		// rawQueryFragments collects pre-encoded query fragments from
+		// styled parameters, preserving literal commas as delimiters
+		// per the OpenAPI spec (e.g. "color=blue,black,brown").
+		var rawQueryFragments []string
+
+		if params.Page != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "page", *params.Page, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "integer", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.PerPage != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "per_page", *params.PerPage, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "integer", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if encoded := queryValues.Encode(); encoded != "" {
+			rawQueryFragments = append(rawQueryFragments, encoded)
+		}
+		queryURL.RawQuery = strings.Join(rawQueryFragments, "&")
+	}
+
+	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
 
 	return req, nil
 }
@@ -33406,8 +33747,8 @@ func NewCreateServiceDatabaseImportRequestWithBody(server string, uuid string, d
 	return req, nil
 }
 
-// NewUploadServiceDatabaseImportRequest constructs an http.Request for the UploadServiceDatabaseImport method
-func NewUploadServiceDatabaseImportRequest(server string, uuid string, databaseUuid string) (*http.Request, error) {
+// NewUploadServiceDatabaseImportRequestWithBody constructs an http.Request for the UploadServiceDatabaseImport method, with any body, and a specified content type
+func NewUploadServiceDatabaseImportRequestWithBody(server string, uuid string, databaseUuid string, contentType string, body io.Reader) (*http.Request, error) {
 	var err error
 
 	var pathParam0 string
@@ -33439,10 +33780,12 @@ func NewUploadServiceDatabaseImportRequest(server string, uuid string, databaseU
 		return nil, err
 	}
 
-	req, err := http.NewRequest(http.MethodPost, queryURL.String(), nil)
+	req, err := http.NewRequest(http.MethodPost, queryURL.String(), body)
 	if err != nil {
 		return nil, err
 	}
+
+	req.Header.Add("Content-Type", contentType)
 
 	return req, nil
 }
@@ -34986,6 +35329,86 @@ func NewSetServiceStorageBackupScheduleRequestWithBody(server string, uuid strin
 	}
 
 	req.Header.Add("Content-Type", contentType)
+
+	return req, nil
+}
+
+// NewListServiceStorageBackupExecutionsRequest constructs an http.Request for the ListServiceStorageBackupExecutions method
+func NewListServiceStorageBackupExecutionsRequest(server string, uuid string, storageUuid string, params *ListServiceStorageBackupExecutionsParams) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "uuid", uuid, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	var pathParam1 string
+
+	pathParam1, err = runtime.StyleParamWithOptions("simple", false, "storage_uuid", storageUuid, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/services/%s/storages/%s/backups/executions", pathParam0, pathParam1)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	if params != nil {
+		// queryValues collects non-styled parameters (passthrough, JSON)
+		// that are safe to round-trip through url.Values.Encode().
+		queryValues := queryURL.Query()
+		// rawQueryFragments collects pre-encoded query fragments from
+		// styled parameters, preserving literal commas as delimiters
+		// per the OpenAPI spec (e.g. "color=blue,black,brown").
+		var rawQueryFragments []string
+
+		if params.Page != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "page", *params.Page, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "integer", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.PerPage != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "per_page", *params.PerPage, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "integer", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if encoded := queryValues.Encode(); encoded != "" {
+			rawQueryFragments = append(rawQueryFragments, encoded)
+		}
+		queryURL.RawQuery = strings.Join(rawQueryFragments, "&")
+	}
+
+	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
 
 	return req, nil
 }
@@ -37020,6 +37443,15 @@ type ClientWithResponsesInterface interface {
 	// Corresponds with PUT /applications/{uuid}/storages/{storage_uuid}/backups (the `SetApplicationStorageBackupSchedule` operationId).
 	SetApplicationStorageBackupScheduleWithResponse(ctx context.Context, uuid string, storageUuid string, body SetApplicationStorageBackupScheduleJSONRequestBody, reqEditors ...RequestEditorFn) (*SetApplicationStorageBackupScheduleResponse, error)
 
+	// ListApplicationStorageBackupExecutionsWithResponse List application storage backup executions
+	//
+	// List the runs of the backup schedule of a application storage, newest first. message is returned only for tokens with the read:sensitive or root permission.
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with GET /applications/{uuid}/storages/{storage_uuid}/backups/executions (the `ListApplicationStorageBackupExecutions` operationId).
+	ListApplicationStorageBackupExecutionsWithResponse(ctx context.Context, uuid string, storageUuid string, params *ListApplicationStorageBackupExecutionsParams, reqEditors ...RequestEditorFn) (*ListApplicationStorageBackupExecutionsResponse, error)
+
 	// RunApplicationStorageBackupWithResponse Run application storage backup
 	//
 	// Queue an immediate volume backup for an application storage that has a schedule. Needs a token with the write and deploy permissions.
@@ -37605,12 +38037,12 @@ type ClientWithResponsesInterface interface {
 	// Corresponds with POST /databases/{uuid}/imports (the `CreateDatabaseImport` operationId).
 	CreateDatabaseImportWithResponse(ctx context.Context, uuid string, body CreateDatabaseImportJSONRequestBody, reqEditors ...RequestEditorFn) (*CreateDatabaseImportResponse, error)
 
-	// UploadDatabaseImportWithResponse Upload database import
+	// UploadDatabaseImportWithBodyWithResponse Upload database import
 	//
-	// Returns a wrapper object for the known response body format(s).
+	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 	//
 	// Corresponds with POST /databases/{uuid}/imports/uploads (the `UploadDatabaseImport` operationId).
-	UploadDatabaseImportWithResponse(ctx context.Context, uuid string, reqEditors ...RequestEditorFn) (*UploadDatabaseImportResponse, error)
+	UploadDatabaseImportWithBodyWithResponse(ctx context.Context, uuid string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*UploadDatabaseImportResponse, error)
 
 	// GetDatabaseImportWithResponse Get database import status
 	//
@@ -37771,6 +38203,15 @@ type ClientWithResponsesInterface interface {
 	//
 	// Corresponds with PUT /databases/{uuid}/storages/{storage_uuid}/backups (the `SetDatabaseStorageBackupSchedule` operationId).
 	SetDatabaseStorageBackupScheduleWithResponse(ctx context.Context, uuid string, storageUuid string, body SetDatabaseStorageBackupScheduleJSONRequestBody, reqEditors ...RequestEditorFn) (*SetDatabaseStorageBackupScheduleResponse, error)
+
+	// ListDatabaseStorageBackupExecutionsWithResponse List database storage backup executions
+	//
+	// List the runs of the backup schedule of a database storage, newest first. message is returned only for tokens with the read:sensitive or root permission.
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with GET /databases/{uuid}/storages/{storage_uuid}/backups/executions (the `ListDatabaseStorageBackupExecutions` operationId).
+	ListDatabaseStorageBackupExecutionsWithResponse(ctx context.Context, uuid string, storageUuid string, params *ListDatabaseStorageBackupExecutionsParams, reqEditors ...RequestEditorFn) (*ListDatabaseStorageBackupExecutionsResponse, error)
 
 	// RunDatabaseStorageBackupWithResponse Run database storage backup
 	//
@@ -39194,7 +39635,7 @@ type ClientWithResponsesInterface interface {
 
 	// UpdateServerProxyWithBodyWithResponse Update server proxy
 	//
-	// Update proxy redirect settings, exact labels generation, the Traefik certificate resolver, and optionally the proxy type for a team-owned server. Changing proxy_type needs a token with the `write` and `deploy` permissions.
+	// Update proxy redirect settings, exact labels generation, the Traefik certificate resolver, and optionally the proxy type for a team-owned server. Changing proxy_type, redirect_enabled, redirect_url, proxy_error_page, or traefik_certificate_resolver needs a token with the `write` and `deploy` permissions.
 	//
 	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 	//
@@ -39203,7 +39644,7 @@ type ClientWithResponsesInterface interface {
 
 	// UpdateServerProxyWithResponse Update server proxy
 	//
-	// Update proxy redirect settings, exact labels generation, the Traefik certificate resolver, and optionally the proxy type for a team-owned server. Changing proxy_type needs a token with the `write` and `deploy` permissions.
+	// Update proxy redirect settings, exact labels generation, the Traefik certificate resolver, and optionally the proxy type for a team-owned server. Changing proxy_type, redirect_enabled, redirect_url, proxy_error_page, or traefik_certificate_resolver needs a token with the `write` and `deploy` permissions.
 	//
 	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 	//
@@ -39579,12 +40020,12 @@ type ClientWithResponsesInterface interface {
 	// Corresponds with POST /services/{uuid}/databases/{database_uuid}/imports (the `CreateServiceDatabaseImport` operationId).
 	CreateServiceDatabaseImportWithResponse(ctx context.Context, uuid string, databaseUuid string, body CreateServiceDatabaseImportJSONRequestBody, reqEditors ...RequestEditorFn) (*CreateServiceDatabaseImportResponse, error)
 
-	// UploadServiceDatabaseImportWithResponse Upload service database import
+	// UploadServiceDatabaseImportWithBodyWithResponse Upload service database import
 	//
-	// Returns a wrapper object for the known response body format(s).
+	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 	//
 	// Corresponds with POST /services/{uuid}/databases/{database_uuid}/imports/uploads (the `UploadServiceDatabaseImport` operationId).
-	UploadServiceDatabaseImportWithResponse(ctx context.Context, uuid string, databaseUuid string, reqEditors ...RequestEditorFn) (*UploadServiceDatabaseImportResponse, error)
+	UploadServiceDatabaseImportWithBodyWithResponse(ctx context.Context, uuid string, databaseUuid string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*UploadServiceDatabaseImportResponse, error)
 
 	// GetServiceDatabaseImportWithResponse Get service database import status
 	//
@@ -39979,6 +40420,15 @@ type ClientWithResponsesInterface interface {
 	//
 	// Corresponds with PUT /services/{uuid}/storages/{storage_uuid}/backups (the `SetServiceStorageBackupSchedule` operationId).
 	SetServiceStorageBackupScheduleWithResponse(ctx context.Context, uuid string, storageUuid string, body SetServiceStorageBackupScheduleJSONRequestBody, reqEditors ...RequestEditorFn) (*SetServiceStorageBackupScheduleResponse, error)
+
+	// ListServiceStorageBackupExecutionsWithResponse List service storage backup executions
+	//
+	// List the runs of the backup schedule of a service storage, newest first. message is returned only for tokens with the read:sensitive or root permission.
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with GET /services/{uuid}/storages/{storage_uuid}/backups/executions (the `ListServiceStorageBackupExecutions` operationId).
+	ListServiceStorageBackupExecutionsWithResponse(ctx context.Context, uuid string, storageUuid string, params *ListServiceStorageBackupExecutionsParams, reqEditors ...RequestEditorFn) (*ListServiceStorageBackupExecutionsResponse, error)
 
 	// RunServiceStorageBackupWithResponse Run service storage backup
 	//
@@ -43719,13 +44169,87 @@ func (r SetApplicationStorageBackupScheduleResponse) ContentType() string {
 	return ""
 }
 
-type RunApplicationStorageBackupResponse struct {
+type ListApplicationStorageBackupExecutionsResponse struct {
 	Body         []byte
 	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *VolumeBackupExecutionList
 	// JSON401 the response for an HTTP 401 `application/json` response
 	JSON401 *N401
 	// JSON404 the response for an HTTP 404 `application/json` response
 	JSON404 *N404
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r ListApplicationStorageBackupExecutionsResponse) GetJSON200() *VolumeBackupExecutionList {
+	return r.JSON200
+}
+
+// GetJSON401 returns the response for an HTTP 401 `application/json` response
+func (r ListApplicationStorageBackupExecutionsResponse) GetJSON401() *N401 {
+	return r.JSON401
+}
+
+// GetJSON404 returns the response for an HTTP 404 `application/json` response
+func (r ListApplicationStorageBackupExecutionsResponse) GetJSON404() *N404 {
+	return r.JSON404
+}
+
+// GetBody returns the raw response body bytes
+func (r ListApplicationStorageBackupExecutionsResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r ListApplicationStorageBackupExecutionsResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r ListApplicationStorageBackupExecutionsResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r ListApplicationStorageBackupExecutionsResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type RunApplicationStorageBackupResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *struct {
+		ExecutionUuid *string `json:"execution_uuid,omitempty"`
+		Message       *string `json:"message,omitempty"`
+
+		// Uuid Backup schedule UUID.
+		Uuid *string `json:"uuid,omitempty"`
+	}
+	// JSON401 the response for an HTTP 401 `application/json` response
+	JSON401 *N401
+	// JSON404 the response for an HTTP 404 `application/json` response
+	JSON404 *N404
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r RunApplicationStorageBackupResponse) GetJSON200() *struct {
+	ExecutionUuid *string `json:"execution_uuid,omitempty"`
+	Message       *string `json:"message,omitempty"`
+
+	// Uuid Backup schedule UUID.
+	Uuid *string `json:"uuid,omitempty"`
+} {
+	return r.JSON200
 }
 
 // GetJSON401 returns the response for an HTTP 401 `application/json` response
@@ -47215,13 +47739,87 @@ func (r SetDatabaseStorageBackupScheduleResponse) ContentType() string {
 	return ""
 }
 
-type RunDatabaseStorageBackupResponse struct {
+type ListDatabaseStorageBackupExecutionsResponse struct {
 	Body         []byte
 	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *VolumeBackupExecutionList
 	// JSON401 the response for an HTTP 401 `application/json` response
 	JSON401 *N401
 	// JSON404 the response for an HTTP 404 `application/json` response
 	JSON404 *N404
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r ListDatabaseStorageBackupExecutionsResponse) GetJSON200() *VolumeBackupExecutionList {
+	return r.JSON200
+}
+
+// GetJSON401 returns the response for an HTTP 401 `application/json` response
+func (r ListDatabaseStorageBackupExecutionsResponse) GetJSON401() *N401 {
+	return r.JSON401
+}
+
+// GetJSON404 returns the response for an HTTP 404 `application/json` response
+func (r ListDatabaseStorageBackupExecutionsResponse) GetJSON404() *N404 {
+	return r.JSON404
+}
+
+// GetBody returns the raw response body bytes
+func (r ListDatabaseStorageBackupExecutionsResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r ListDatabaseStorageBackupExecutionsResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r ListDatabaseStorageBackupExecutionsResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r ListDatabaseStorageBackupExecutionsResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type RunDatabaseStorageBackupResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *struct {
+		ExecutionUuid *string `json:"execution_uuid,omitempty"`
+		Message       *string `json:"message,omitempty"`
+
+		// Uuid Backup schedule UUID.
+		Uuid *string `json:"uuid,omitempty"`
+	}
+	// JSON401 the response for an HTTP 401 `application/json` response
+	JSON401 *N401
+	// JSON404 the response for an HTTP 404 `application/json` response
+	JSON404 *N404
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r RunDatabaseStorageBackupResponse) GetJSON200() *struct {
+	ExecutionUuid *string `json:"execution_uuid,omitempty"`
+	Message       *string `json:"message,omitempty"`
+
+	// Uuid Backup schedule UUID.
+	Uuid *string `json:"uuid,omitempty"`
+} {
+	return r.JSON200
 }
 
 // GetJSON401 returns the response for an HTTP 401 `application/json` response
@@ -59285,13 +59883,87 @@ func (r SetServiceStorageBackupScheduleResponse) ContentType() string {
 	return ""
 }
 
-type RunServiceStorageBackupResponse struct {
+type ListServiceStorageBackupExecutionsResponse struct {
 	Body         []byte
 	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *VolumeBackupExecutionList
 	// JSON401 the response for an HTTP 401 `application/json` response
 	JSON401 *N401
 	// JSON404 the response for an HTTP 404 `application/json` response
 	JSON404 *N404
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r ListServiceStorageBackupExecutionsResponse) GetJSON200() *VolumeBackupExecutionList {
+	return r.JSON200
+}
+
+// GetJSON401 returns the response for an HTTP 401 `application/json` response
+func (r ListServiceStorageBackupExecutionsResponse) GetJSON401() *N401 {
+	return r.JSON401
+}
+
+// GetJSON404 returns the response for an HTTP 404 `application/json` response
+func (r ListServiceStorageBackupExecutionsResponse) GetJSON404() *N404 {
+	return r.JSON404
+}
+
+// GetBody returns the raw response body bytes
+func (r ListServiceStorageBackupExecutionsResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r ListServiceStorageBackupExecutionsResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r ListServiceStorageBackupExecutionsResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r ListServiceStorageBackupExecutionsResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type RunServiceStorageBackupResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *struct {
+		ExecutionUuid *string `json:"execution_uuid,omitempty"`
+		Message       *string `json:"message,omitempty"`
+
+		// Uuid Backup schedule UUID.
+		Uuid *string `json:"uuid,omitempty"`
+	}
+	// JSON401 the response for an HTTP 401 `application/json` response
+	JSON401 *N401
+	// JSON404 the response for an HTTP 404 `application/json` response
+	JSON404 *N404
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r RunServiceStorageBackupResponse) GetJSON200() *struct {
+	ExecutionUuid *string `json:"execution_uuid,omitempty"`
+	Message       *string `json:"message,omitempty"`
+
+	// Uuid Backup schedule UUID.
+	Uuid *string `json:"uuid,omitempty"`
+} {
+	return r.JSON200
 }
 
 // GetJSON401 returns the response for an HTTP 401 `application/json` response
@@ -62298,6 +62970,21 @@ func (c *ClientWithResponses) SetApplicationStorageBackupScheduleWithResponse(ct
 	return ParseSetApplicationStorageBackupScheduleResponse(rsp)
 }
 
+// ListApplicationStorageBackupExecutionsWithResponse List application storage backup executions
+//
+// List the runs of the backup schedule of a application storage, newest first. message is returned only for tokens with the read:sensitive or root permission.
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with GET /applications/{uuid}/storages/{storage_uuid}/backups/executions (the `ListApplicationStorageBackupExecutions` operationId).
+func (c *ClientWithResponses) ListApplicationStorageBackupExecutionsWithResponse(ctx context.Context, uuid string, storageUuid string, params *ListApplicationStorageBackupExecutionsParams, reqEditors ...RequestEditorFn) (*ListApplicationStorageBackupExecutionsResponse, error) {
+	rsp, err := c.ListApplicationStorageBackupExecutions(ctx, uuid, storageUuid, params, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseListApplicationStorageBackupExecutionsResponse(rsp)
+}
+
 // RunApplicationStorageBackupWithResponse Run application storage backup
 //
 // Queue an immediate volume backup for an application storage that has a schedule. Needs a token with the write and deploy permissions.
@@ -63273,13 +63960,13 @@ func (c *ClientWithResponses) CreateDatabaseImportWithResponse(ctx context.Conte
 	return ParseCreateDatabaseImportResponse(rsp)
 }
 
-// UploadDatabaseImportWithResponse Upload database import
+// UploadDatabaseImportWithBodyWithResponse Upload database import
 //
-// Returns a wrapper object for the known response body format(s).
+// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 //
 // Corresponds with POST /databases/{uuid}/imports/uploads (the `UploadDatabaseImport` operationId).
-func (c *ClientWithResponses) UploadDatabaseImportWithResponse(ctx context.Context, uuid string, reqEditors ...RequestEditorFn) (*UploadDatabaseImportResponse, error) {
-	rsp, err := c.UploadDatabaseImport(ctx, uuid, reqEditors...)
+func (c *ClientWithResponses) UploadDatabaseImportWithBodyWithResponse(ctx context.Context, uuid string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*UploadDatabaseImportResponse, error) {
+	rsp, err := c.UploadDatabaseImportWithBody(ctx, uuid, contentType, body, reqEditors...)
 	if err != nil {
 		return nil, err
 	}
@@ -63552,6 +64239,21 @@ func (c *ClientWithResponses) SetDatabaseStorageBackupScheduleWithResponse(ctx c
 		return nil, err
 	}
 	return ParseSetDatabaseStorageBackupScheduleResponse(rsp)
+}
+
+// ListDatabaseStorageBackupExecutionsWithResponse List database storage backup executions
+//
+// List the runs of the backup schedule of a database storage, newest first. message is returned only for tokens with the read:sensitive or root permission.
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with GET /databases/{uuid}/storages/{storage_uuid}/backups/executions (the `ListDatabaseStorageBackupExecutions` operationId).
+func (c *ClientWithResponses) ListDatabaseStorageBackupExecutionsWithResponse(ctx context.Context, uuid string, storageUuid string, params *ListDatabaseStorageBackupExecutionsParams, reqEditors ...RequestEditorFn) (*ListDatabaseStorageBackupExecutionsResponse, error) {
+	rsp, err := c.ListDatabaseStorageBackupExecutions(ctx, uuid, storageUuid, params, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseListDatabaseStorageBackupExecutionsResponse(rsp)
 }
 
 // RunDatabaseStorageBackupWithResponse Run database storage backup
@@ -65936,7 +66638,7 @@ func (c *ClientWithResponses) GetServerProxyWithResponse(ctx context.Context, uu
 
 // UpdateServerProxyWithBodyWithResponse Update server proxy
 //
-// Update proxy redirect settings, exact labels generation, the Traefik certificate resolver, and optionally the proxy type for a team-owned server. Changing proxy_type needs a token with the `write` and `deploy` permissions.
+// Update proxy redirect settings, exact labels generation, the Traefik certificate resolver, and optionally the proxy type for a team-owned server. Changing proxy_type, redirect_enabled, redirect_url, proxy_error_page, or traefik_certificate_resolver needs a token with the `write` and `deploy` permissions.
 //
 // Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 //
@@ -65951,7 +66653,7 @@ func (c *ClientWithResponses) UpdateServerProxyWithBodyWithResponse(ctx context.
 
 // UpdateServerProxyWithResponse Update server proxy
 //
-// Update proxy redirect settings, exact labels generation, the Traefik certificate resolver, and optionally the proxy type for a team-owned server. Changing proxy_type needs a token with the `write` and `deploy` permissions.
+// Update proxy redirect settings, exact labels generation, the Traefik certificate resolver, and optionally the proxy type for a team-owned server. Changing proxy_type, redirect_enabled, redirect_url, proxy_error_page, or traefik_certificate_resolver needs a token with the `write` and `deploy` permissions.
 //
 // Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 //
@@ -66579,13 +67281,13 @@ func (c *ClientWithResponses) CreateServiceDatabaseImportWithResponse(ctx contex
 	return ParseCreateServiceDatabaseImportResponse(rsp)
 }
 
-// UploadServiceDatabaseImportWithResponse Upload service database import
+// UploadServiceDatabaseImportWithBodyWithResponse Upload service database import
 //
-// Returns a wrapper object for the known response body format(s).
+// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 //
 // Corresponds with POST /services/{uuid}/databases/{database_uuid}/imports/uploads (the `UploadServiceDatabaseImport` operationId).
-func (c *ClientWithResponses) UploadServiceDatabaseImportWithResponse(ctx context.Context, uuid string, databaseUuid string, reqEditors ...RequestEditorFn) (*UploadServiceDatabaseImportResponse, error) {
-	rsp, err := c.UploadServiceDatabaseImport(ctx, uuid, databaseUuid, reqEditors...)
+func (c *ClientWithResponses) UploadServiceDatabaseImportWithBodyWithResponse(ctx context.Context, uuid string, databaseUuid string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*UploadServiceDatabaseImportResponse, error) {
+	rsp, err := c.UploadServiceDatabaseImportWithBody(ctx, uuid, databaseUuid, contentType, body, reqEditors...)
 	if err != nil {
 		return nil, err
 	}
@@ -67248,6 +67950,21 @@ func (c *ClientWithResponses) SetServiceStorageBackupScheduleWithResponse(ctx co
 		return nil, err
 	}
 	return ParseSetServiceStorageBackupScheduleResponse(rsp)
+}
+
+// ListServiceStorageBackupExecutionsWithResponse List service storage backup executions
+//
+// List the runs of the backup schedule of a service storage, newest first. message is returned only for tokens with the read:sensitive or root permission.
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with GET /services/{uuid}/storages/{storage_uuid}/backups/executions (the `ListServiceStorageBackupExecutions` operationId).
+func (c *ClientWithResponses) ListServiceStorageBackupExecutionsWithResponse(ctx context.Context, uuid string, storageUuid string, params *ListServiceStorageBackupExecutionsParams, reqEditors ...RequestEditorFn) (*ListServiceStorageBackupExecutionsResponse, error) {
+	rsp, err := c.ListServiceStorageBackupExecutions(ctx, uuid, storageUuid, params, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseListServiceStorageBackupExecutionsResponse(rsp)
 }
 
 // RunServiceStorageBackupWithResponse Run service storage backup
@@ -70485,6 +71202,52 @@ func ParseSetApplicationStorageBackupScheduleResponse(rsp *http.Response) (*SetA
 	return response, nil
 }
 
+// ParseListApplicationStorageBackupExecutionsResponse parses an HTTP response from a ListApplicationStorageBackupExecutionsWithResponse call
+func ParseListApplicationStorageBackupExecutionsResponse(rsp *http.Response) (*ListApplicationStorageBackupExecutionsResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &ListApplicationStorageBackupExecutionsResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest VolumeBackupExecutionList
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest N401
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON401 = &dest
+
+	case rsp.StatusCode == 403:
+		break // No content-type
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest N404
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
+
+	case rsp.StatusCode == 422:
+		break // No content-type
+
+	}
+
+	return response, nil
+}
+
 // ParseRunApplicationStorageBackupResponse parses an HTTP response from a RunApplicationStorageBackupWithResponse call
 func ParseRunApplicationStorageBackupResponse(rsp *http.Response) (*RunApplicationStorageBackupResponse, error) {
 	bodyBytes, err := io.ReadAll(rsp.Body)
@@ -70499,8 +71262,18 @@ func ParseRunApplicationStorageBackupResponse(rsp *http.Response) (*RunApplicati
 	}
 
 	switch {
-	case rsp.StatusCode == 200:
-		break // No content-type
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest struct {
+			ExecutionUuid *string `json:"execution_uuid,omitempty"`
+			Message       *string `json:"message,omitempty"`
+
+			// Uuid Backup schedule UUID.
+			Uuid *string `json:"uuid,omitempty"`
+		}
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
 		var dest N401
@@ -72511,6 +73284,12 @@ func ParseUploadDatabaseImportResponse(rsp *http.Response) (*UploadDatabaseImpor
 		}
 		response.JSON422 = &dest
 
+	case rsp.StatusCode == 429:
+		break // No content-type
+
+	case rsp.StatusCode == 507:
+		break // No content-type
+
 	}
 
 	return response, nil
@@ -73192,6 +73971,52 @@ func ParseSetDatabaseStorageBackupScheduleResponse(rsp *http.Response) (*SetData
 	return response, nil
 }
 
+// ParseListDatabaseStorageBackupExecutionsResponse parses an HTTP response from a ListDatabaseStorageBackupExecutionsWithResponse call
+func ParseListDatabaseStorageBackupExecutionsResponse(rsp *http.Response) (*ListDatabaseStorageBackupExecutionsResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &ListDatabaseStorageBackupExecutionsResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest VolumeBackupExecutionList
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest N401
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON401 = &dest
+
+	case rsp.StatusCode == 403:
+		break // No content-type
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest N404
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
+
+	case rsp.StatusCode == 422:
+		break // No content-type
+
+	}
+
+	return response, nil
+}
+
 // ParseRunDatabaseStorageBackupResponse parses an HTTP response from a RunDatabaseStorageBackupWithResponse call
 func ParseRunDatabaseStorageBackupResponse(rsp *http.Response) (*RunDatabaseStorageBackupResponse, error) {
 	bodyBytes, err := io.ReadAll(rsp.Body)
@@ -73206,8 +74031,18 @@ func ParseRunDatabaseStorageBackupResponse(rsp *http.Response) (*RunDatabaseStor
 	}
 
 	switch {
-	case rsp.StatusCode == 200:
-		break // No content-type
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest struct {
+			ExecutionUuid *string `json:"execution_uuid,omitempty"`
+			Message       *string `json:"message,omitempty"`
+
+			// Uuid Backup schedule UUID.
+			Uuid *string `json:"uuid,omitempty"`
+		}
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
 		var dest N401
@@ -80815,6 +81650,12 @@ func ParseUploadServiceDatabaseImportResponse(rsp *http.Response) (*UploadServic
 		}
 		response.JSON422 = &dest
 
+	case rsp.StatusCode == 429:
+		break // No content-type
+
+	case rsp.StatusCode == 507:
+		break // No content-type
+
 	}
 
 	return response, nil
@@ -82432,6 +83273,52 @@ func ParseSetServiceStorageBackupScheduleResponse(rsp *http.Response) (*SetServi
 	return response, nil
 }
 
+// ParseListServiceStorageBackupExecutionsResponse parses an HTTP response from a ListServiceStorageBackupExecutionsWithResponse call
+func ParseListServiceStorageBackupExecutionsResponse(rsp *http.Response) (*ListServiceStorageBackupExecutionsResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &ListServiceStorageBackupExecutionsResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest VolumeBackupExecutionList
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest N401
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON401 = &dest
+
+	case rsp.StatusCode == 403:
+		break // No content-type
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest N404
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
+
+	case rsp.StatusCode == 422:
+		break // No content-type
+
+	}
+
+	return response, nil
+}
+
 // ParseRunServiceStorageBackupResponse parses an HTTP response from a RunServiceStorageBackupWithResponse call
 func ParseRunServiceStorageBackupResponse(rsp *http.Response) (*RunServiceStorageBackupResponse, error) {
 	bodyBytes, err := io.ReadAll(rsp.Body)
@@ -82446,8 +83333,18 @@ func ParseRunServiceStorageBackupResponse(rsp *http.Response) (*RunServiceStorag
 	}
 
 	switch {
-	case rsp.StatusCode == 200:
-		break // No content-type
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest struct {
+			ExecutionUuid *string `json:"execution_uuid,omitempty"`
+			Message       *string `json:"message,omitempty"`
+
+			// Uuid Backup schedule UUID.
+			Uuid *string `json:"uuid,omitempty"`
+		}
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
 		var dest N401

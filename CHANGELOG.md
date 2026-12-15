@@ -2,6 +2,16 @@
 
 All notable changes per release. Versions follow [semver](https://semver.org).
 
+## v0.14.0, 2026-12-15
+
+- Breaking: remove `Client.UploadDatabaseImport`, `Client.UploadServiceDatabaseImport`, `ClientWithResponses.UploadDatabaseImportWithResponse`, `ClientWithResponses.UploadServiceDatabaseImportWithResponse`, `NewUploadDatabaseImportRequest` and `NewUploadServiceDatabaseImportRequest`. The upload is now multipart. Migration: call `UploadDatabaseImportWithBody`, `UploadServiceDatabaseImportWithBody`, `UploadDatabaseImportWithBodyWithResponse` or `UploadServiceDatabaseImportWithBodyWithResponse`, or use `NewUploadDatabaseImportRequestWithBody` and `NewUploadServiceDatabaseImportRequestWithBody`.
+- Add `DatabaseImportUpload`, `UploadDatabaseImportMultipartRequestBody` and `UploadServiceDatabaseImportMultipartRequestBody` for chunked backup file uploads.
+- Add `ListApplicationStorageBackupExecutions`, `ListDatabaseStorageBackupExecutions` and `ListServiceStorageBackupExecutions`, with `WithResponse` variants, `Params`, `Response` types, `New...Request` builders and `Parse...Response` functions.
+- Add `VolumeBackupExecutionList` and `VolumeBackupExecutionListExecutionsStatus` with the constants `Failed`, `Running` and `Success` suffixes.
+- Add typed `JSON200` and `GetJSON200` to `RunApplicationStorageBackupResponse`, `RunDatabaseStorageBackupResponse` and `RunServiceStorageBackupResponse`.
+- `ClientInterface` and `ClientWithResponsesInterface` gain and lose the methods above. Custom implementations, such as mocks, need updating.
+- Update the `User.ForcePasswordReset` and `User.TwoFactorConfirmedAt` comments: only team admins and owners receive them.
+
 ## v0.13.4, 2026-12-11
 
 - Require Go 1.26.12 in `go.mod`, up from 1.26.11. Go 1.26.12 fixes three standard library vulnerabilities, including GO-2026-7049 in `net/http`.

@@ -2,6 +2,13 @@
 
 All notable changes per release. Versions follow [semver](https://semver.org).
 
+## v0.14.1, 2026-12-18
+
+- Add optional `Since` and `Until` fields (`*string`) to the log query parameter types `GetApplicationLogsByUuidParams`, `GetPreviewApplicationLogsByPullRequestIdParams`, `GetDatabaseLogsByUuidParams`, `GetServiceLogsByUuidParams`, `GetServiceApplicationLogsByServiceAndAppUuidParams`, `PostServiceApplicationLogsByServiceAndAppUuidParams`, `GetServiceDatabaseLogsByServiceAndDatabaseUuidParams`.
+- `Since` accepts an RFC 3339 timestamp, a Unix timestamp or a duration before now such as `2h`. `Until` takes the same formats, and `Lines` then counts back from that time.
+- The matching `New...Request` builders send `since` and `until` as query parameters when set.
+- No fields or functions were removed or changed.
+
 ## v0.14.0, 2026-12-15
 
 - Breaking: remove `Client.UploadDatabaseImport`, `Client.UploadServiceDatabaseImport`, `ClientWithResponses.UploadDatabaseImportWithResponse`, `ClientWithResponses.UploadServiceDatabaseImportWithResponse`, `NewUploadDatabaseImportRequest` and `NewUploadServiceDatabaseImportRequest`. The upload is now multipart. Migration: call `UploadDatabaseImportWithBody`, `UploadServiceDatabaseImportWithBody`, `UploadDatabaseImportWithBodyWithResponse` or `UploadServiceDatabaseImportWithBodyWithResponse`, or use `NewUploadDatabaseImportRequestWithBody` and `NewUploadServiceDatabaseImportRequestWithBody`.

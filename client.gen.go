@@ -6605,6 +6605,12 @@ type UpdateEnvsByApplicationUuidJSONBody struct {
 
 // GetApplicationLogsByUuidParams defines parameters for GetApplicationLogsByUuid.
 type GetApplicationLogsByUuidParams struct {
+	// Since Only return logs after this time: an RFC 3339 timestamp such as `2026-12-17T19:15:00Z`, a Unix timestamp, or a duration before now such as `2h`.
+	Since *string `form:"since,omitempty" json:"since,omitempty"`
+
+	// Until Only return logs before this time, in the same formats as `since`. `lines` then counts back from this time.
+	Until *string `form:"until,omitempty" json:"until,omitempty"`
+
 	// Lines Number of lines to show from the end of the logs. Use `all` to return all logs. `-1` remains available as a compatibility alias.
 	Lines *LogTailLines `form:"lines,omitempty" json:"lines,omitempty"`
 
@@ -6669,6 +6675,12 @@ type UpdatePreviewDomainsByPullRequestIdJSONBodyDockerComposeDomainsRedirect str
 
 // GetPreviewApplicationLogsByPullRequestIdParams defines parameters for GetPreviewApplicationLogsByPullRequestId.
 type GetPreviewApplicationLogsByPullRequestIdParams struct {
+	// Since Only return logs after this time: an RFC 3339 timestamp such as `2026-12-17T19:15:00Z`, a Unix timestamp, or a duration before now such as `2h`.
+	Since *string `form:"since,omitempty" json:"since,omitempty"`
+
+	// Until Only return logs before this time, in the same formats as `since`. `lines` then counts back from this time.
+	Until *string `form:"until,omitempty" json:"until,omitempty"`
+
 	// Lines Number of lines to show from the end of the logs. Use `all` to return all logs. `-1` remains available as a compatibility alias.
 	Lines *LogTailLines `form:"lines,omitempty" json:"lines,omitempty"`
 
@@ -7892,6 +7904,12 @@ type UpdateEnvsByDatabaseUuidJSONBody struct {
 
 // GetDatabaseLogsByUuidParams defines parameters for GetDatabaseLogsByUuid.
 type GetDatabaseLogsByUuidParams struct {
+	// Since Only return logs after this time: an RFC 3339 timestamp such as `2026-12-17T19:15:00Z`, a Unix timestamp, or a duration before now such as `2h`.
+	Since *string `form:"since,omitempty" json:"since,omitempty"`
+
+	// Until Only return logs before this time, in the same formats as `since`. `lines` then counts back from this time.
+	Until *string `form:"until,omitempty" json:"until,omitempty"`
+
 	// Lines Number of lines to show from the end of the logs. Use `all` to return all logs. `-1` remains available as a compatibility alias.
 	Lines *LogTailLines `form:"lines,omitempty" json:"lines,omitempty"`
 
@@ -9047,12 +9065,24 @@ type PatchServiceApplicationByServiceAndAppUuidJSONBodyRedirect string
 
 // GetServiceApplicationLogsByServiceAndAppUuidParams defines parameters for GetServiceApplicationLogsByServiceAndAppUuid.
 type GetServiceApplicationLogsByServiceAndAppUuidParams struct {
+	// Since Only return logs after this time: an RFC 3339 timestamp such as `2026-12-17T19:15:00Z`, a Unix timestamp, or a duration before now such as `2h`.
+	Since *string `form:"since,omitempty" json:"since,omitempty"`
+
+	// Until Only return logs before this time, in the same formats as `since`. `lines` then counts back from this time.
+	Until *string `form:"until,omitempty" json:"until,omitempty"`
+
 	// Lines Number of lines to show from the end of the logs. Use `all` to return all logs. `-1` remains available as a compatibility alias.
 	Lines *LogTailLines `form:"lines,omitempty" json:"lines,omitempty"`
 }
 
 // PostServiceApplicationLogsByServiceAndAppUuidParams defines parameters for PostServiceApplicationLogsByServiceAndAppUuid.
 type PostServiceApplicationLogsByServiceAndAppUuidParams struct {
+	// Since Only return logs after this time: an RFC 3339 timestamp such as `2026-12-17T19:15:00Z`, a Unix timestamp, or a duration before now such as `2h`.
+	Since *string `form:"since,omitempty" json:"since,omitempty"`
+
+	// Until Only return logs before this time, in the same formats as `since`. `lines` then counts back from this time.
+	Until *string `form:"until,omitempty" json:"until,omitempty"`
+
 	// Lines Number of lines to show from the end of the logs. Use `all` to return all logs. `-1` remains available as a compatibility alias.
 	Lines *LogTailLines `form:"lines,omitempty" json:"lines,omitempty"`
 }
@@ -9087,6 +9117,12 @@ type PatchServiceDatabaseByServiceAndDatabaseUuidJSONBody struct {
 
 // GetServiceDatabaseLogsByServiceAndDatabaseUuidParams defines parameters for GetServiceDatabaseLogsByServiceAndDatabaseUuid.
 type GetServiceDatabaseLogsByServiceAndDatabaseUuidParams struct {
+	// Since Only return logs after this time: an RFC 3339 timestamp such as `2026-12-17T19:15:00Z`, a Unix timestamp, or a duration before now such as `2h`.
+	Since *string `form:"since,omitempty" json:"since,omitempty"`
+
+	// Until Only return logs before this time, in the same formats as `since`. `lines` then counts back from this time.
+	Until *string `form:"until,omitempty" json:"until,omitempty"`
+
 	// Lines Number of lines to show from the end of the logs. Use `all` to return all logs. `-1` remains available as a compatibility alias.
 	Lines *LogTailLines `form:"lines,omitempty" json:"lines,omitempty"`
 }
@@ -9166,6 +9202,12 @@ type UpdateEnvsByServiceUuidJSONBody struct {
 type GetServiceLogsByUuidParams struct {
 	// SubServiceName Sub-service name from `GET /services/{uuid}` under `applications[].name` or `databases[].name`. Do not use `human_name` or the Docker container name with the service UUID suffix.
 	SubServiceName string `form:"sub_service_name" json:"sub_service_name"`
+
+	// Since Only return logs after this time: an RFC 3339 timestamp such as `2026-12-17T19:15:00Z`, a Unix timestamp, or a duration before now such as `2h`.
+	Since *string `form:"since,omitempty" json:"since,omitempty"`
+
+	// Until Only return logs before this time, in the same formats as `since`. `lines` then counts back from this time.
+	Until *string `form:"until,omitempty" json:"until,omitempty"`
 
 	// Lines Number of lines to show from the end of the logs. Use `all` to return all logs. `-1` remains available as a compatibility alias.
 	Lines *LogTailLines `form:"lines,omitempty" json:"lines,omitempty"`
@@ -22999,6 +23041,30 @@ func NewGetApplicationLogsByUuidRequest(server string, uuid string, params *GetA
 		// per the OpenAPI spec (e.g. "color=blue,black,brown").
 		var rawQueryFragments []string
 
+		if params.Since != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "since", *params.Since, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.Until != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "until", *params.Until, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
 		if params.Lines != nil {
 
 			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "lines", *params.Lines, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "", Format: ""}); err != nil {
@@ -23401,6 +23467,30 @@ func NewGetPreviewApplicationLogsByPullRequestIdRequest(server string, uuid stri
 		// styled parameters, preserving literal commas as delimiters
 		// per the OpenAPI spec (e.g. "color=blue,black,brown").
 		var rawQueryFragments []string
+
+		if params.Since != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "since", *params.Since, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.Until != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "until", *params.Until, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
 
 		if params.Lines != nil {
 
@@ -26451,6 +26541,30 @@ func NewGetDatabaseLogsByUuidRequest(server string, uuid openapi_types.UUID, par
 		// styled parameters, preserving literal commas as delimiters
 		// per the OpenAPI spec (e.g. "color=blue,black,brown").
 		var rawQueryFragments []string
+
+		if params.Since != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "since", *params.Since, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.Until != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "until", *params.Until, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
 
 		if params.Lines != nil {
 
@@ -33261,6 +33375,30 @@ func NewGetServiceApplicationLogsByServiceAndAppUuidRequest(server string, uuid 
 		// per the OpenAPI spec (e.g. "color=blue,black,brown").
 		var rawQueryFragments []string
 
+		if params.Since != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "since", *params.Since, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.Until != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "until", *params.Until, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
 		if params.Lines != nil {
 
 			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "lines", *params.Lines, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "", Format: ""}); err != nil {
@@ -33328,6 +33466,30 @@ func NewPostServiceApplicationLogsByServiceAndAppUuidRequest(server string, uuid
 		// styled parameters, preserving literal commas as delimiters
 		// per the OpenAPI spec (e.g. "color=blue,black,brown").
 		var rawQueryFragments []string
+
+		if params.Since != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "since", *params.Since, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.Until != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "until", *params.Until, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
 
 		if params.Lines != nil {
 
@@ -33879,6 +34041,30 @@ func NewGetServiceDatabaseLogsByServiceAndDatabaseUuidRequest(server string, uui
 		// styled parameters, preserving literal commas as delimiters
 		// per the OpenAPI spec (e.g. "color=blue,black,brown").
 		var rawQueryFragments []string
+
+		if params.Since != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "since", *params.Since, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.Until != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "until", *params.Until, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
 
 		if params.Lines != nil {
 
@@ -34521,6 +34707,30 @@ func NewGetServiceLogsByUuidRequest(server string, uuid openapi_types.UUID, para
 			for _, qp := range strings.Split(queryFrag, "&") {
 				rawQueryFragments = append(rawQueryFragments, qp)
 			}
+		}
+
+		if params.Since != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "since", *params.Since, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.Until != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "until", *params.Until, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
 		}
 
 		if params.Lines != nil {

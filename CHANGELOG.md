@@ -2,6 +2,12 @@
 
 All notable changes per release. Versions follow [semver](https://semver.org).
 
+## v0.14.2, 2026-12-29
+
+- Add `Client.RestoreServerPreviousIpByUuid` and `ClientWithResponses.RestoreServerPreviousIpByUuidWithResponse` for `POST /servers/{uuid}/previous-ip/restore`. The call puts back the IP address that Coolify replaced with a placeholder after the server stayed unreachable, then starts a validation. It fails when the IP is not a placeholder, when there is no previous IP, or when another server uses the previous IP and SSH port.
+- Add `RestoreServerPreviousIpByUuidResponse`, `NewRestoreServerPreviousIpByUuidRequest` and `ParseRestoreServerPreviousIpByUuidResponse`. The response has typed `JSON200`, `JSON400`, `JSON401`, `JSON404` and `JSON422` fields.
+- Add `RestoreServerPreviousIpByUuid` to `ClientInterface` and `RestoreServerPreviousIpByUuidWithResponse` to `ClientWithResponsesInterface`. Custom implementations of these interfaces, such as mocks, need the new methods.
+
 ## v0.14.1, 2026-12-18
 
 - Add optional `Since` and `Until` fields (`*string`) to the log query parameter types `GetApplicationLogsByUuidParams`, `GetPreviewApplicationLogsByPullRequestIdParams`, `GetDatabaseLogsByUuidParams`, `GetServiceLogsByUuidParams`, `GetServiceApplicationLogsByServiceAndAppUuidParams`, `PostServiceApplicationLogsByServiceAndAppUuidParams`, `GetServiceDatabaseLogsByServiceAndDatabaseUuidParams`.

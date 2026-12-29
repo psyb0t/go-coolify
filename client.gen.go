@@ -12755,6 +12755,13 @@ type ClientInterface interface {
 	// Corresponds with POST /servers/{uuid}/migrate (the `MigrateServerBetweenInstances` operationId).
 	MigrateServerBetweenInstances(ctx context.Context, uuid string, body MigrateServerBetweenInstancesJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
 
+	// RestoreServerPreviousIpByUuid Restore previous IP
+	//
+	// Put back the IP address that Coolify replaced with a placeholder because the server stayed unreachable, then start a validation. Fails when the IP is not a placeholder, when there is no previous IP, or when another server uses the previous IP and SSH port.
+	//
+	// Corresponds with POST /servers/{uuid}/previous-ip/restore (the `RestoreServerPreviousIpByUuid` operationId).
+	RestoreServerPreviousIpByUuid(ctx context.Context, uuid string, reqEditors ...RequestEditorFn) (*http.Response, error)
+
 	// GetServerProxy Get server proxy
 	//
 	// Get proxy settings for a server owned by the authenticated team. The raw proxy configuration is only returned when the token has `read:sensitive` (or `root`) and the user is a team admin/owner, and only when already stored in the database (no remote fetch).
@@ -19560,6 +19567,23 @@ func (c *Client) MigrateServerBetweenInstancesWithBody(ctx context.Context, uuid
 // Corresponds with POST /servers/{uuid}/migrate (the `MigrateServerBetweenInstances` operationId).
 func (c *Client) MigrateServerBetweenInstances(ctx context.Context, uuid string, body MigrateServerBetweenInstancesJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
 	req, err := NewMigrateServerBetweenInstancesRequest(c.Server, uuid, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// RestoreServerPreviousIpByUuid Restore previous IP
+//
+// Put back the IP address that Coolify replaced with a placeholder because the server stayed unreachable, then start a validation. Fails when the IP is not a placeholder, when there is no previous IP, or when another server uses the previous IP and SSH port.
+//
+// Corresponds with POST /servers/{uuid}/previous-ip/restore (the `RestoreServerPreviousIpByUuid` operationId).
+func (c *Client) RestoreServerPreviousIpByUuid(ctx context.Context, uuid string, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewRestoreServerPreviousIpByUuidRequest(c.Server, uuid)
 	if err != nil {
 		return nil, err
 	}
@@ -32352,6 +32376,40 @@ func NewMigrateServerBetweenInstancesRequestWithBody(server string, uuid string,
 	return req, nil
 }
 
+// NewRestoreServerPreviousIpByUuidRequest constructs an http.Request for the RestoreServerPreviousIpByUuid method
+func NewRestoreServerPreviousIpByUuidRequest(server string, uuid string) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "uuid", uuid, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/servers/%s/previous-ip/restore", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodPost, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
 // NewGetServerProxyRequest constructs an http.Request for the GetServerProxy method
 func NewGetServerProxyRequest(server string, uuid string) (*http.Request, error) {
 	var err error
@@ -39833,6 +39891,15 @@ type ClientWithResponsesInterface interface {
 	//
 	// Corresponds with POST /servers/{uuid}/migrate (the `MigrateServerBetweenInstances` operationId).
 	MigrateServerBetweenInstancesWithResponse(ctx context.Context, uuid string, body MigrateServerBetweenInstancesJSONRequestBody, reqEditors ...RequestEditorFn) (*MigrateServerBetweenInstancesResponse, error)
+
+	// RestoreServerPreviousIpByUuidWithResponse Restore previous IP
+	//
+	// Put back the IP address that Coolify replaced with a placeholder because the server stayed unreachable, then start a validation. Fails when the IP is not a placeholder, when there is no previous IP, or when another server uses the previous IP and SSH port.
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /servers/{uuid}/previous-ip/restore (the `RestoreServerPreviousIpByUuid` operationId).
+	RestoreServerPreviousIpByUuidWithResponse(ctx context.Context, uuid string, reqEditors ...RequestEditorFn) (*RestoreServerPreviousIpByUuidResponse, error)
 
 	// GetServerProxyWithResponse Get server proxy
 	//
@@ -55767,6 +55834,83 @@ func (r MigrateServerBetweenInstancesResponse) ContentType() string {
 	return ""
 }
 
+type RestoreServerPreviousIpByUuidResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *struct {
+		Message *string `json:"message,omitempty"`
+	}
+	// JSON400 the response for an HTTP 400 `application/json` response
+	JSON400 *N400
+	// JSON401 the response for an HTTP 401 `application/json` response
+	JSON401 *N401
+	// JSON404 the response for an HTTP 404 `application/json` response
+	JSON404 *N404
+	// JSON422 the response for an HTTP 422 `application/json` response
+	JSON422 *struct {
+		Message *string `json:"message,omitempty"`
+	}
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r RestoreServerPreviousIpByUuidResponse) GetJSON200() *struct {
+	Message *string `json:"message,omitempty"`
+} {
+	return r.JSON200
+}
+
+// GetJSON400 returns the response for an HTTP 400 `application/json` response
+func (r RestoreServerPreviousIpByUuidResponse) GetJSON400() *N400 {
+	return r.JSON400
+}
+
+// GetJSON401 returns the response for an HTTP 401 `application/json` response
+func (r RestoreServerPreviousIpByUuidResponse) GetJSON401() *N401 {
+	return r.JSON401
+}
+
+// GetJSON404 returns the response for an HTTP 404 `application/json` response
+func (r RestoreServerPreviousIpByUuidResponse) GetJSON404() *N404 {
+	return r.JSON404
+}
+
+// GetJSON422 returns the response for an HTTP 422 `application/json` response
+func (r RestoreServerPreviousIpByUuidResponse) GetJSON422() *struct {
+	Message *string `json:"message,omitempty"`
+} {
+	return r.JSON422
+}
+
+// GetBody returns the raw response body bytes
+func (r RestoreServerPreviousIpByUuidResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r RestoreServerPreviousIpByUuidResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r RestoreServerPreviousIpByUuidResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r RestoreServerPreviousIpByUuidResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
 type GetServerProxyResponse struct {
 	Body         []byte
 	HTTPResponse *http.Response
@@ -66829,6 +66973,21 @@ func (c *ClientWithResponses) MigrateServerBetweenInstancesWithResponse(ctx cont
 		return nil, err
 	}
 	return ParseMigrateServerBetweenInstancesResponse(rsp)
+}
+
+// RestoreServerPreviousIpByUuidWithResponse Restore previous IP
+//
+// Put back the IP address that Coolify replaced with a placeholder because the server stayed unreachable, then start a validation. Fails when the IP is not a placeholder, when there is no previous IP, or when another server uses the previous IP and SSH port.
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /servers/{uuid}/previous-ip/restore (the `RestoreServerPreviousIpByUuid` operationId).
+func (c *ClientWithResponses) RestoreServerPreviousIpByUuidWithResponse(ctx context.Context, uuid string, reqEditors ...RequestEditorFn) (*RestoreServerPreviousIpByUuidResponse, error) {
+	rsp, err := c.RestoreServerPreviousIpByUuid(ctx, uuid, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseRestoreServerPreviousIpByUuidResponse(rsp)
 }
 
 // GetServerProxyWithResponse Get server proxy
@@ -80152,6 +80311,67 @@ func ParseMigrateServerBetweenInstancesResponse(rsp *http.Response) (*MigrateSer
 
 	case rsp.StatusCode == 422:
 		break // No content-type
+
+	}
+
+	return response, nil
+}
+
+// ParseRestoreServerPreviousIpByUuidResponse parses an HTTP response from a RestoreServerPreviousIpByUuidWithResponse call
+func ParseRestoreServerPreviousIpByUuidResponse(rsp *http.Response) (*RestoreServerPreviousIpByUuidResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &RestoreServerPreviousIpByUuidResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest struct {
+			Message *string `json:"message,omitempty"`
+		}
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest N400
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest N401
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON401 = &dest
+
+	case rsp.StatusCode == 403:
+		break // No content-type
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest N404
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 422:
+		var dest struct {
+			Message *string `json:"message,omitempty"`
+		}
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON422 = &dest
 
 	}
 

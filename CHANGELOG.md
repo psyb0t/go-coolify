@@ -2,6 +2,12 @@
 
 All notable changes per release. Versions follow [semver](https://semver.org).
 
+## v0.14.3, 2026-12-30
+
+- Add `CreateDatabase` (`*bool`) and `PostgresDatabase` (`*string`) to `DatabaseImportRequest0`, `DatabaseImportRequest1` and `DatabaseImportRequest2`. They send `create_database` and `postgres_database` in the import request.
+- `PostgresDatabase` names the database to restore a single-database PostgreSQL backup into. It defaults to `POSTGRES_DB` of the container, and the import fails when that database does not exist. Set `CreateDatabase` to true to create it first. `CreateDatabase` needs `PostgresDatabase`.
+- No fields or functions were removed or changed.
+
 ## v0.14.2, 2026-12-29
 
 - Add `Client.RestoreServerPreviousIpByUuid` and `ClientWithResponses.RestoreServerPreviousIpByUuidWithResponse` for `POST /servers/{uuid}/previous-ip/restore`. The call puts back the IP address that Coolify replaced with a placeholder after the server stayed unreachable, then starts a validation. It fails when the IP is not a placeholder, when there is no previous IP, or when another server uses the previous IP and SSH port.

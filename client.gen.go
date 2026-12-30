@@ -3056,10 +3056,15 @@ type DatabaseImportRequest struct {
 
 // DatabaseImportRequest0 defines model for DatabaseImportRequest.0.
 type DatabaseImportRequest0 struct {
-	DumpAll *bool `json:"dump_all,omitempty"`
+	// CreateDatabase PostgreSQL: create postgres_database when it does not exist. Needs postgres_database.
+	CreateDatabase *bool `json:"create_database,omitempty"`
+	DumpAll        *bool `json:"dump_all,omitempty"`
 
 	// KeepOwners Restore object owners and privileges from a single-database PostgreSQL archive. By default they are skipped, because the roles of another server usually do not exist.
 	KeepOwners *bool `json:"keep_owners,omitempty"`
+
+	// PostgresDatabase PostgreSQL backups containing one database: the database to restore into. Letters, numbers, dots, dashes, and underscores, at most 63 characters. Defaults to POSTGRES_DB of the container. The import fails when the database does not exist, unless create_database is true.
+	PostgresDatabase *string `json:"postgres_database,omitempty"`
 
 	// ReplaceExisting Drop matching PostgreSQL objects before restoring a single-database archive.
 	ReplaceExisting *bool `json:"replace_existing,omitempty"`
@@ -3078,11 +3083,16 @@ type DatabaseImportRequest0Source string
 
 // DatabaseImportRequest1 defines model for DatabaseImportRequest.1.
 type DatabaseImportRequest1 struct {
-	DumpAll *bool `json:"dump_all,omitempty"`
+	// CreateDatabase PostgreSQL: create postgres_database when it does not exist. Needs postgres_database.
+	CreateDatabase *bool `json:"create_database,omitempty"`
+	DumpAll        *bool `json:"dump_all,omitempty"`
 
 	// KeepOwners Restore object owners and privileges from a single-database PostgreSQL archive. By default they are skipped, because the roles of another server usually do not exist.
 	KeepOwners *bool  `json:"keep_owners,omitempty"`
 	Path       string `json:"path"`
+
+	// PostgresDatabase PostgreSQL backups containing one database: the database to restore into. Letters, numbers, dots, dashes, and underscores, at most 63 characters. Defaults to POSTGRES_DB of the container. The import fails when the database does not exist, unless create_database is true.
+	PostgresDatabase *string `json:"postgres_database,omitempty"`
 
 	// ReplaceExisting Drop matching PostgreSQL objects before restoring a single-database archive.
 	ReplaceExisting *bool `json:"replace_existing,omitempty"`
@@ -3101,11 +3111,16 @@ type DatabaseImportRequest1Source string
 
 // DatabaseImportRequest2 defines model for DatabaseImportRequest.2.
 type DatabaseImportRequest2 struct {
-	DumpAll *bool `json:"dump_all,omitempty"`
+	// CreateDatabase PostgreSQL: create postgres_database when it does not exist. Needs postgres_database.
+	CreateDatabase *bool `json:"create_database,omitempty"`
+	DumpAll        *bool `json:"dump_all,omitempty"`
 
 	// KeepOwners Restore object owners and privileges from a single-database PostgreSQL archive. By default they are skipped, because the roles of another server usually do not exist.
 	KeepOwners *bool  `json:"keep_owners,omitempty"`
 	Path       string `json:"path"`
+
+	// PostgresDatabase PostgreSQL backups containing one database: the database to restore into. Letters, numbers, dots, dashes, and underscores, at most 63 characters. Defaults to POSTGRES_DB of the container. The import fails when the database does not exist, unless create_database is true.
+	PostgresDatabase *string `json:"postgres_database,omitempty"`
 
 	// ReplaceExisting Drop matching PostgreSQL objects before restoring a single-database archive.
 	ReplaceExisting *bool `json:"replace_existing,omitempty"`

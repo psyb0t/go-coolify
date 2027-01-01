@@ -7714,10 +7714,10 @@ type UpdateDatabaseByUuidJSONBody struct {
 	// PostgresUser PostgreSQL user
 	PostgresUser *string `json:"postgres_user,omitempty"`
 
-	// PublicPort Public port of the database (1024-65535)
+	// PublicPort Public port of the database (1024-65535). Changing it on a public database restarts the proxy, so it needs a token with the deploy permission.
 	PublicPort *int `json:"public_port,omitempty"`
 
-	// PublicPortTimeout Public port timeout in seconds (default: 3600)
+	// PublicPortTimeout Public port timeout in seconds (default: 3600). Changing it on a public database restarts the proxy, so it needs a token with the deploy permission.
 	PublicPortTimeout *int `json:"public_port_timeout,omitempty"`
 
 	// RedactAllEnvValuesInLogs Redact all environment variable values in logs. When false, only locked (shown once) values, database passwords, and remote secrets are redacted. Requires team admin permissions.
@@ -8835,7 +8835,7 @@ type UpdateServerLogDrainsJSONBody struct {
 
 // MigrateServerBetweenInstancesJSONBody defines parameters for MigrateServerBetweenInstances.
 type MigrateServerBetweenInstancesJSONBody struct {
-	// TargetToken API token on the target instance (root or write)
+	// TargetToken API token on the target instance (root, or write and deploy)
 	TargetToken string `json:"target_token"`
 	TargetUrl   string `json:"target_url"`
 }
@@ -9125,9 +9125,13 @@ type PatchServiceDatabaseByServiceAndDatabaseUuidJSONBody struct {
 	IsLogDrainEnabled *bool   `json:"is_log_drain_enabled,omitempty"`
 
 	// IsPublic Changing it starts or stops the database proxy, so it needs a token with the deploy permission.
-	IsPublic          *bool `json:"is_public,omitempty"`
-	PublicPort        *int  `json:"public_port,omitempty"`
-	PublicPortTimeout *int  `json:"public_port_timeout,omitempty"`
+	IsPublic *bool `json:"is_public,omitempty"`
+
+	// PublicPort Changing it on a public database restarts the proxy, so it needs a token with the deploy permission.
+	PublicPort *int `json:"public_port,omitempty"`
+
+	// PublicPortTimeout Changing it on a public database restarts the proxy, so it needs a token with the deploy permission.
+	PublicPortTimeout *int `json:"public_port_timeout,omitempty"`
 }
 
 // GetServiceDatabaseLogsByServiceAndDatabaseUuidParams defines parameters for GetServiceDatabaseLogsByServiceAndDatabaseUuid.
@@ -12711,7 +12715,7 @@ type ClientInterface interface {
 
 	// UpdateServerImageScanningWithBody Update image scanning settings
 	//
-	// Turn image vulnerability scanning of a server owned by the authenticated team on or off, or change the limits of the scanner (memory, CPUs, and the Syft and Grype time limits). Send at least one field. Turning it on gets the scanner on the server in the background. A new limit applies to the next scan.
+	// Turn image vulnerability scanning of a server owned by the authenticated team on or off, or change the limits of the scanner (memory, CPUs, and the Syft and Grype time limits). Send at least one field. Turning it on gets the scanner on the server in the background and needs a token with the write and deploy permissions. A new limit applies to the next scan.
 	//
 	// Takes any type of body and a specified content type.
 	//
@@ -12720,7 +12724,7 @@ type ClientInterface interface {
 
 	// UpdateServerImageScanning Update image scanning settings
 	//
-	// Turn image vulnerability scanning of a server owned by the authenticated team on or off, or change the limits of the scanner (memory, CPUs, and the Syft and Grype time limits). Send at least one field. Turning it on gets the scanner on the server in the background. A new limit applies to the next scan.
+	// Turn image vulnerability scanning of a server owned by the authenticated team on or off, or change the limits of the scanner (memory, CPUs, and the Syft and Grype time limits). Send at least one field. Turning it on gets the scanner on the server in the background and needs a token with the write and deploy permissions. A new limit applies to the next scan.
 	//
 	// Takes a body of the `application/json` content type.
 	//
@@ -12754,7 +12758,7 @@ type ClientInterface interface {
 
 	// MigrateServerBetweenInstancesWithBody Migrate server to another Coolify instance
 	//
-	// Start a transfer in the background: export this server, import and claim it on the target instance (with the given token), then disable automations here. All secrets of the server, also locked environment variables, are sent to the target. Follow the progress with GET /servers/{uuid}/transfer. The target URL must use https. Requires read:sensitive and write, and the owner role of the server team.
+	// Start a transfer in the background: export this server, import and claim it on the target instance (with the given token), then disable automations here. All secrets of the server, also locked environment variables, are sent to the target. Follow the progress with GET /servers/{uuid}/transfer. The target URL must use https. Requires read:sensitive, write, and deploy, and the owner role of the server team.
 	//
 	// Takes any type of body and a specified content type.
 	//
@@ -12763,7 +12767,7 @@ type ClientInterface interface {
 
 	// MigrateServerBetweenInstances Migrate server to another Coolify instance
 	//
-	// Start a transfer in the background: export this server, import and claim it on the target instance (with the given token), then disable automations here. All secrets of the server, also locked environment variables, are sent to the target. Follow the progress with GET /servers/{uuid}/transfer. The target URL must use https. Requires read:sensitive and write, and the owner role of the server team.
+	// Start a transfer in the background: export this server, import and claim it on the target instance (with the given token), then disable automations here. All secrets of the server, also locked environment variables, are sent to the target. Follow the progress with GET /servers/{uuid}/transfer. The target URL must use https. Requires read:sensitive, write, and deploy, and the owner role of the server team.
 	//
 	// Takes a body of the `application/json` content type.
 	//
@@ -19463,7 +19467,7 @@ func (c *Client) GetServerImageScanning(ctx context.Context, uuid string, reqEdi
 
 // UpdateServerImageScanningWithBody Update image scanning settings
 //
-// Turn image vulnerability scanning of a server owned by the authenticated team on or off, or change the limits of the scanner (memory, CPUs, and the Syft and Grype time limits). Send at least one field. Turning it on gets the scanner on the server in the background. A new limit applies to the next scan.
+// Turn image vulnerability scanning of a server owned by the authenticated team on or off, or change the limits of the scanner (memory, CPUs, and the Syft and Grype time limits). Send at least one field. Turning it on gets the scanner on the server in the background and needs a token with the write and deploy permissions. A new limit applies to the next scan.
 //
 // Takes any type of body and a specified content type.
 //
@@ -19482,7 +19486,7 @@ func (c *Client) UpdateServerImageScanningWithBody(ctx context.Context, uuid str
 
 // UpdateServerImageScanning Update image scanning settings
 //
-// Turn image vulnerability scanning of a server owned by the authenticated team on or off, or change the limits of the scanner (memory, CPUs, and the Syft and Grype time limits). Send at least one field. Turning it on gets the scanner on the server in the background. A new limit applies to the next scan.
+// Turn image vulnerability scanning of a server owned by the authenticated team on or off, or change the limits of the scanner (memory, CPUs, and the Syft and Grype time limits). Send at least one field. Turning it on gets the scanner on the server in the background and needs a token with the write and deploy permissions. A new limit applies to the next scan.
 //
 // Takes a body of the `application/json` content type.
 //
@@ -19556,7 +19560,7 @@ func (c *Client) UpdateServerLogDrains(ctx context.Context, uuid string, body Up
 
 // MigrateServerBetweenInstancesWithBody Migrate server to another Coolify instance
 //
-// Start a transfer in the background: export this server, import and claim it on the target instance (with the given token), then disable automations here. All secrets of the server, also locked environment variables, are sent to the target. Follow the progress with GET /servers/{uuid}/transfer. The target URL must use https. Requires read:sensitive and write, and the owner role of the server team.
+// Start a transfer in the background: export this server, import and claim it on the target instance (with the given token), then disable automations here. All secrets of the server, also locked environment variables, are sent to the target. Follow the progress with GET /servers/{uuid}/transfer. The target URL must use https. Requires read:sensitive, write, and deploy, and the owner role of the server team.
 //
 // Takes any type of body and a specified content type.
 //
@@ -19575,7 +19579,7 @@ func (c *Client) MigrateServerBetweenInstancesWithBody(ctx context.Context, uuid
 
 // MigrateServerBetweenInstances Migrate server to another Coolify instance
 //
-// Start a transfer in the background: export this server, import and claim it on the target instance (with the given token), then disable automations here. All secrets of the server, also locked environment variables, are sent to the target. Follow the progress with GET /servers/{uuid}/transfer. The target URL must use https. Requires read:sensitive and write, and the owner role of the server team.
+// Start a transfer in the background: export this server, import and claim it on the target instance (with the given token), then disable automations here. All secrets of the server, also locked environment variables, are sent to the target. Follow the progress with GET /servers/{uuid}/transfer. The target URL must use https. Requires read:sensitive, write, and deploy, and the owner role of the server team.
 //
 // Takes a body of the `application/json` content type.
 //
@@ -39846,7 +39850,7 @@ type ClientWithResponsesInterface interface {
 
 	// UpdateServerImageScanningWithBodyWithResponse Update image scanning settings
 	//
-	// Turn image vulnerability scanning of a server owned by the authenticated team on or off, or change the limits of the scanner (memory, CPUs, and the Syft and Grype time limits). Send at least one field. Turning it on gets the scanner on the server in the background. A new limit applies to the next scan.
+	// Turn image vulnerability scanning of a server owned by the authenticated team on or off, or change the limits of the scanner (memory, CPUs, and the Syft and Grype time limits). Send at least one field. Turning it on gets the scanner on the server in the background and needs a token with the write and deploy permissions. A new limit applies to the next scan.
 	//
 	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 	//
@@ -39855,7 +39859,7 @@ type ClientWithResponsesInterface interface {
 
 	// UpdateServerImageScanningWithResponse Update image scanning settings
 	//
-	// Turn image vulnerability scanning of a server owned by the authenticated team on or off, or change the limits of the scanner (memory, CPUs, and the Syft and Grype time limits). Send at least one field. Turning it on gets the scanner on the server in the background. A new limit applies to the next scan.
+	// Turn image vulnerability scanning of a server owned by the authenticated team on or off, or change the limits of the scanner (memory, CPUs, and the Syft and Grype time limits). Send at least one field. Turning it on gets the scanner on the server in the background and needs a token with the write and deploy permissions. A new limit applies to the next scan.
 	//
 	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 	//
@@ -39891,7 +39895,7 @@ type ClientWithResponsesInterface interface {
 
 	// MigrateServerBetweenInstancesWithBodyWithResponse Migrate server to another Coolify instance
 	//
-	// Start a transfer in the background: export this server, import and claim it on the target instance (with the given token), then disable automations here. All secrets of the server, also locked environment variables, are sent to the target. Follow the progress with GET /servers/{uuid}/transfer. The target URL must use https. Requires read:sensitive and write, and the owner role of the server team.
+	// Start a transfer in the background: export this server, import and claim it on the target instance (with the given token), then disable automations here. All secrets of the server, also locked environment variables, are sent to the target. Follow the progress with GET /servers/{uuid}/transfer. The target URL must use https. Requires read:sensitive, write, and deploy, and the owner role of the server team.
 	//
 	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 	//
@@ -39900,7 +39904,7 @@ type ClientWithResponsesInterface interface {
 
 	// MigrateServerBetweenInstancesWithResponse Migrate server to another Coolify instance
 	//
-	// Start a transfer in the background: export this server, import and claim it on the target instance (with the given token), then disable automations here. All secrets of the server, also locked environment variables, are sent to the target. Follow the progress with GET /servers/{uuid}/transfer. The target URL must use https. Requires read:sensitive and write, and the owner role of the server team.
+	// Start a transfer in the background: export this server, import and claim it on the target instance (with the given token), then disable automations here. All secrets of the server, also locked environment variables, are sent to the target. Follow the progress with GET /servers/{uuid}/transfer. The target URL must use https. Requires read:sensitive, write, and deploy, and the owner role of the server team.
 	//
 	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 	//
@@ -66887,7 +66891,7 @@ func (c *ClientWithResponses) GetServerImageScanningWithResponse(ctx context.Con
 
 // UpdateServerImageScanningWithBodyWithResponse Update image scanning settings
 //
-// Turn image vulnerability scanning of a server owned by the authenticated team on or off, or change the limits of the scanner (memory, CPUs, and the Syft and Grype time limits). Send at least one field. Turning it on gets the scanner on the server in the background. A new limit applies to the next scan.
+// Turn image vulnerability scanning of a server owned by the authenticated team on or off, or change the limits of the scanner (memory, CPUs, and the Syft and Grype time limits). Send at least one field. Turning it on gets the scanner on the server in the background and needs a token with the write and deploy permissions. A new limit applies to the next scan.
 //
 // Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 //
@@ -66902,7 +66906,7 @@ func (c *ClientWithResponses) UpdateServerImageScanningWithBodyWithResponse(ctx 
 
 // UpdateServerImageScanningWithResponse Update image scanning settings
 //
-// Turn image vulnerability scanning of a server owned by the authenticated team on or off, or change the limits of the scanner (memory, CPUs, and the Syft and Grype time limits). Send at least one field. Turning it on gets the scanner on the server in the background. A new limit applies to the next scan.
+// Turn image vulnerability scanning of a server owned by the authenticated team on or off, or change the limits of the scanner (memory, CPUs, and the Syft and Grype time limits). Send at least one field. Turning it on gets the scanner on the server in the background and needs a token with the write and deploy permissions. A new limit applies to the next scan.
 //
 // Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 //
@@ -66962,7 +66966,7 @@ func (c *ClientWithResponses) UpdateServerLogDrainsWithResponse(ctx context.Cont
 
 // MigrateServerBetweenInstancesWithBodyWithResponse Migrate server to another Coolify instance
 //
-// Start a transfer in the background: export this server, import and claim it on the target instance (with the given token), then disable automations here. All secrets of the server, also locked environment variables, are sent to the target. Follow the progress with GET /servers/{uuid}/transfer. The target URL must use https. Requires read:sensitive and write, and the owner role of the server team.
+// Start a transfer in the background: export this server, import and claim it on the target instance (with the given token), then disable automations here. All secrets of the server, also locked environment variables, are sent to the target. Follow the progress with GET /servers/{uuid}/transfer. The target URL must use https. Requires read:sensitive, write, and deploy, and the owner role of the server team.
 //
 // Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 //
@@ -66977,7 +66981,7 @@ func (c *ClientWithResponses) MigrateServerBetweenInstancesWithBodyWithResponse(
 
 // MigrateServerBetweenInstancesWithResponse Migrate server to another Coolify instance
 //
-// Start a transfer in the background: export this server, import and claim it on the target instance (with the given token), then disable automations here. All secrets of the server, also locked environment variables, are sent to the target. Follow the progress with GET /servers/{uuid}/transfer. The target URL must use https. Requires read:sensitive and write, and the owner role of the server team.
+// Start a transfer in the background: export this server, import and claim it on the target instance (with the given token), then disable automations here. All secrets of the server, also locked environment variables, are sent to the target. Follow the progress with GET /servers/{uuid}/transfer. The target URL must use https. Requires read:sensitive, write, and deploy, and the owner role of the server team.
 //
 // Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 //

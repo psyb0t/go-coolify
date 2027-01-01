@@ -2,6 +2,14 @@
 
 All notable changes per release. Versions follow [semver](https://semver.org).
 
+## v0.14.4, 2027-01-01
+
+- Update the doc comments of `UpdateDatabaseByUuidJSONBody.PublicPort` and `PublicPortTimeout`: changing them on a public database restarts the proxy, so the token needs the deploy permission.
+- Add the same doc comments to `PatchServiceDatabaseByServiceAndDatabaseUuidJSONBody.PublicPort` and `PublicPortTimeout`.
+- Update the doc comments of `UpdateServerImageScanning` and `MigrateServerBetweenInstances` and their `WithBody` and `WithResponse` variants. Turning on image scanning needs a token with write and deploy. The migration needs read:sensitive, write and deploy.
+- Update the `MigrateServerBetweenInstancesJSONBody.TargetToken` comment: the target token needs root, or write and deploy.
+- No exported API changes.
+
 ## v0.14.3, 2026-12-30
 
 - Add `CreateDatabase` (`*bool`) and `PostgresDatabase` (`*string`) to `DatabaseImportRequest0`, `DatabaseImportRequest1` and `DatabaseImportRequest2`. They send `create_database` and `postgres_database` in the import request.
